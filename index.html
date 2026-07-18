@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>HaliTel - Yönet, Takip Et, Büyüt</title>
+<style>
+:root{
+  --blue:#2196f3; --blue-dark:#1769c4; --orange:#f5a623; --red:#e74c3c; --green:#27ae60;
+  --purple:#9b59b6; --indigo:#3f51b5; --bg:#f3f6fb; --card:#ffffff; --text:#1b2430; --muted:#6b7787;
+  --radius:16px; --fs:15px;
+}
+*{box-sizing:border-box;}
+body.fs-compact{--fs:13px;}
+body.fs-large{--fs:18px;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:var(--fs);}
+#appShell{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:82px;box-shadow:0 0 40px rgba(0,0,0,.06);}
+#authRoot{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#eaf4ff,#f3f6fb 60%);padding:20px;}
+#authRoot .authcard{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:28px 24px;box-shadow:0 10px 40px rgba(20,40,80,.12);}
+#authRoot .authlogo{width:56px;height:56px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;margin:0 auto 10px;}
+#authRoot h2{text-align:center;color:var(--blue);margin:0 0 4px;font-size:24px;}
+#authRoot p.sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 20px;}
+#authRoot .authlink{text-align:center;font-size:13px;color:var(--blue);cursor:pointer;font-weight:700;margin-top:8px;}
+#authRoot .autherr{background:#fdecea;color:#c0392b;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:10px;display:none;}
+#authRoot .autherr.show{display:block;}
+#authRoot .authok{background:#eafaf1;color:#1e8449;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:10px;display:none;}
+#authRoot .authok.show{display:block;}
+@media(min-width:900px){
+  #appShell{max-width:1180px;display:grid;grid-template-columns:230px 1fr;grid-template-rows:auto 1fr;padding-bottom:0;}
+  #header{grid-column:1/3;}
+  #sideNav{display:flex !important;}
+  #bottomNav{display:none !important;}
+  #app{grid-column:2;padding:20px 28px;}
+}
+#header{background:linear-gradient(135deg,#eaf4ff,#ffffff);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;border-bottom:1px solid #e3edf7;}
+#header .brand{display:flex;align-items:center;gap:10px;}
+#header .logo{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;}
+#header h1{font-size:22px;margin:0;color:var(--blue);font-weight:800;}
+#header .tagline{font-size:11px;letter-spacing:1px;color:var(--muted);text-align:center;position:absolute;left:0;right:0;top:56px;pointer-events:none;}
+#header .hicons{display:flex;gap:14px;font-size:20px;cursor:pointer;color:#7a8699;}
+#sideNav{display:none;flex-direction:column;gap:4px;padding:18px 10px;border-right:1px solid #e3edf7;background:#fff;}
+#sideNav .navitem, #bottomNav .navitem{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;cursor:pointer;color:var(--muted);font-weight:600;}
+#sideNav .navitem.active{background:#e7f2ff;color:var(--blue);}
+#bottomNav{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#fff;border-top:1px solid #e5eaf0;display:flex;justify-content:space-around;padding:10px 6px 14px;z-index:40;border-radius:20px 20px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.06);}
+#bottomNav .navitem{flex-direction:column;font-size:11px;gap:2px;padding:4px 8px;}
+#bottomNav .navitem .ic{font-size:20px;}
+#bottomNav .navitem.active{color:var(--blue);}
+#app{padding:14px;}
+.card{background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,30,50,.06);}
+.statusrow{display:flex;align-items:center;justify-content:space-between;background:#f4f6fa;border-radius:14px;padding:16px 16px;margin-bottom:10px;cursor:pointer;border-left:5px solid var(--c,#2196f3);}
+.statusrow b{font-size:16px;}
+.badge{border-radius:50%;min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;background:#eee;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn{display:block;text-align:center;padding:14px;border-radius:14px;font-weight:700;color:#fff;cursor:pointer;border:none;font-size:15px;}
+.btn.blue{background:var(--blue);} .btn.green{background:var(--green);} .btn.red{background:var(--red);} .btn.orange{background:var(--orange);}
+.btn.outline{background:#fff;border:1px solid #d7dee6;color:var(--text);}
+.btn.small{padding:8px 10px;font-size:13px;border-radius:10px;}
+input,select,textarea{width:100%;padding:12px 12px;border:1px solid #dbe3ec;border-radius:12px;font-size:15px;margin-bottom:10px;background:#fff;font-family:inherit;}
+label.flabel{font-weight:700;font-size:13px;color:var(--muted);margin-bottom:4px;display:block;}
+.searchbar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #dbe3ec;border-radius:14px;padding:10px 14px;margin-bottom:10px;}
+.searchbar input{border:none;margin:0;padding:0;flex:1;}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;}
+.tabs .tab{padding:9px 16px;border-radius:20px;background:#eef2f7;white-space:nowrap;cursor:pointer;font-weight:600;color:var(--muted);font-size:13px;}
+.tabs .tab.active{background:var(--blue);color:#fff;}
+.custcard{background:#fff;border-left:4px solid var(--blue);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;}
+.custcard h3{margin:0 0 6px;font-size:17px;}
+.custcard .row{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px;margin-top:3px;}
+.toolgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+@media(min-width:900px){.toolgrid{grid-template-columns:repeat(4,1fr);}}
+.tool{background:#fff;border:1px solid #eef1f5;border-radius:16px;padding:16px 8px;text-align:center;cursor:pointer;font-weight:700;font-size:13px;}
+.tool .ic{font-size:26px;display:block;margin-bottom:8px;}
+.modalbg{position:fixed;inset:0;background:rgba(10,20,40,.45);display:flex;align-items:flex-end;justify-content:center;z-index:100;}
+@media(min-width:900px){.modalbg{align-items:center;}}
+.modal{background:#fff;border-radius:20px 20px 0 0;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:20px;position:relative;}
+@media(min-width:900px){.modal{border-radius:20px;max-width:520px;}}
+.modal .close{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;background:#f1f3f6;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;}
+.actionrow{display:flex;gap:10px;margin:14px 0;}
+.actionrow .btn{flex:1;}
+.linkrow{display:flex;align-items:center;gap:12px;background:#f7f9fc;border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;}
+.linkrow .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;}
+.linkrow .txt b{display:block;font-size:15px;} .linkrow .txt span{font-size:12px;color:var(--muted);}
+.switch{position:relative;width:48px;height:26px;flex:none;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;inset:0;background:#ccc;border-radius:20px;transition:.2s;cursor:pointer;}
+.slider:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;}
+input:checked + .slider{background:var(--blue);}
+input:checked + .slider:before{transform:translateX(22px);}
+.togglerow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f0f2f5;}
+.togglerow .txt b{display:block;font-size:14px;} .togglerow .txt span{font-size:12px;color:var(--muted);}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;color:#fff;}
+.iconbtn{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;border:none;}
+.iconbtn.g{background:var(--green);} .iconbtn.o{background:#f39c12;}
+.orderitemrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f7f9fc;padding:10px;border-radius:12px;margin-bottom:8px;}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:30px;font-size:14px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.3);}
+.hint{font-size:12px;color:var(--muted);margin:-4px 0 10px;}
+h2.pagetitle{font-size:20px;margin:4px 0 14px;}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;}
+.small-muted{color:var(--muted);font-size:12px;}
+a.plain{color:inherit;text-decoration:none;}
+table.rpt{width:100%;border-collapse:collapse;} table.rpt td{padding:8px 4px;border-bottom:1px solid #eef1f5;font-size:14px;}
+
+/* ---- Dark mode & theme overrides ---- */
+body.theme-dark{background:#0f1620;color:#eef2f7;}
+body.theme-dark #appShell,body.theme-dark #app{background:#0f1620;}
+body.theme-dark #header{background:linear-gradient(135deg,#15202c,#0f1620);border-bottom-color:#22303f;}
+body.theme-dark #sideNav{background:#141d29;border-right-color:#22303f;}
+body.theme-dark #bottomNav{background:#141d29;border-top-color:#22303f;box-shadow:0 -4px 16px rgba(0,0,0,.4);}
+body.theme-dark #sideNav .navitem,body.theme-dark #bottomNav .navitem{color:#93a1b3;}
+body.theme-dark .card,body.theme-dark .custcard,body.theme-dark .modal,body.theme-dark .searchbar,
+body.theme-dark .linkrow,body.theme-dark .orderitemrow,body.theme-dark .btn.outline{background:#182231;color:#eef2f7;border-color:#26374a;}
+body.theme-dark .statusrow{background:#182231;}
+body.theme-dark .tabs .tab{background:#1f2b3a;color:#93a1b3;}
+body.theme-dark .tabs .tab.active{background:var(--blue);color:#fff;}
+body.theme-dark input,body.theme-dark select,body.theme-dark textarea{background:#141d29;border-color:#2a3a4d;color:#eef2f7;}
+body.theme-dark input::placeholder,body.theme-dark textarea::placeholder{color:#5f7188;}
+body.theme-dark .modal .close{background:#233245;color:#eef2f7;}
+body.theme-dark .togglerow{border-bottom-color:#22303f;}
+body.theme-dark .tool{filter:brightness(.32) contrast(1.25);}
+body.theme-dark .empty,body.theme-dark .small-muted,body.theme-dark .hint,body.theme-dark .row{color:#9fb0c3;}
+body.theme-dark table.rpt td{border-bottom-color:#22303f;}
+body.theme-dark .slider{background:#33465c;}
+body.theme-dark #authRoot{background:linear-gradient(160deg,#0f1620,#141d29 60%);}
+body.theme-dark #authRoot .authcard{background:#182231;box-shadow:0 10px 40px rgba(0,0,0,.5);}
+body.theme-dark #authRoot h2{color:var(--blue);}
+body.theme-dark #authRoot p.sub,body.theme-dark #authRoot .flabel{color:#9fb0c3;}
+.themeswatch{display:flex;align-items:center;gap:12px;padding:12px 6px;border-radius:12px;cursor:pointer;border:2px solid transparent;}
+.themeswatch.active{border-color:var(--blue);background:rgba(33,150,243,.08);}
+.themeswatch .dot{width:28px;height:28px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5);}
+.cardactions{display:flex;justify-content:space-between;border-top:1px solid #eef1f5;margin-top:10px;padding-top:10px;}
+.cardactions span{font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;}
+body.theme-dark .cardactions{border-top-color:#22303f;}
+</style>
+</head>
+<body>
+<div id="authRoot" style="display:none;"></div>
+<div id="appShell" style="display:none;">
+  <div id="header">
+    <div class="brand"><div class="logo">H</div><h1>HaliTel</h1></div>
+    <div class="hicons">
+      <span id="notifBtn" data-action="notifcenter" title="Bildirimler">🔔</span>
+      <span data-action="go" data-view="settings" title="Ayarlar">⚙️</span>
+      <span data-action="logout" title="Çıkış Yap">🚪</span>
+    </div>
+  </div>
+  <nav id="sideNav"></nav>
+  <div id="app"></div>
+  <nav id="bottomNav"></nav>
+</div>
+<div id="modalRoot"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot,
+  query, orderBy, serverTimestamp, getDoc, setDoc, where, getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+let getAnalyticsSafe = async (app)=>{ try{ const {getAnalytics}= await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js"); return getAnalytics(app);}catch(e){return null;} };
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC0F6l1PLk0pkuvqkjWzTF0bTboOXPGJHA",
+  authDomain: "yeniii-cdc0c.firebaseapp.com",
+  projectId: "yeniii-cdc0c",
+  storageBucket: "yeniii-cdc0c.firebasestorage.app",
+  messagingSenderId: "934629622231",
+  appId: "1:934629622231:web:17a999774ae530510d8b92",
+  measurementId: "G-DWRJMT7FC3"
+};
+const fbApp = initializeApp(firebaseConfig);
+getAnalyticsSafe(fbApp);
+const db = getFirestore(fbApp);
+const auth = getAuth(fbApp);
+let currentUser = null;
+let authView = "login"; // login | register | forgot
+
+/* ---------- Firestore collection refs ---------- */
+const col = (name)=>collection(db,name);
+const customersCol = col("customers");
+const ordersCol = col("orders");
+const vehiclesCol = col("vehicles");
+const expensesCol = col("expenses");
+const servicesCol = col("services");
+const staffCol = col("staff");
+const appointmentsCol = col("appointments");
+const callsCol = col("calls");
+const creditsCol = col("credits");
+const activityCol = col("activity");
+const settingsDocRef = doc(db,"settings","app");
+
+/* ---------- Local State ---------- */
+let S = {
+  customers:[], orders:[], vehicles:[], expenses:[], services:[], staff:[],
+  appointments:[], calls:[], credits:[], activity:[],
+  settings:{
+    notif:{yeniSiparis:true,teslimAlinca:true,yikamadanHazira:true,teslimatListesi:true,teslimEdilince:true,
+      randevuOlustur:true,randevuHatirlatma:true,randevuBaslayinca:true,randevuTamamlaninca:true,iptal:true},
+    deliveryDays:3, sundayClosed:true, minDiscount:0, autoDrop:true, showSizeInput:true,
+    city:"Aksaray", smsHeader:"HaliTel", fontSize:"standard", theme:"light",
+    integrations:{whatsappKey:"",smsKey:""}
+  },
+  view:"home", modalStack:[]
+};
+let unsub = [];
+
+function isFormFocused(){
+  const a=document.activeElement;
+  return !!(a && ["INPUT","TEXTAREA","SELECT"].includes(a.tagName) && document.getElementById("app").contains(a));
+}
+function renderSafe(){
+  // Skip auto re-render while the user is actively typing in a form field;
+  // the view will refresh normally on their next explicit action.
+  if(isFormFocused()) return;
+  render();
+}
+function listenAll(){
+  unsub.push(onSnapshot(customersCol,snap=>{S.customers=snap.docs.map(d=>({id:d.id,...d.data()})); renderSafe();}));
+  unsub.push(onSnapshot(ordersCol,snap=>{S.orders=snap.docs.map(d=>({id:d.id,...d.data()})); renderSafe();}));
+  unsub.push(onSnapshot(vehiclesCol,snap=>{S.vehicles=snap.docs.map(d=>({id:d.id,...d.data()})); renderSafe();}));
+  unsub.push(onSnapshot(expensesCol,snap=>{S.expenses=snap.docs.map(d=>({id:d.id,...d.data()})); renderSafe();}));
+  unsub.push(onSnapshot(servicesCol,snap=>{S.services=snap.docs.map(d=>({id:d.id,...d.data()})); if(S.services.length===0)seedServices(); renderSafe();}));
+  unsub.push(onSnapshot(staffCol,snap=>{S.staff=snap.docs.map(d=>({id:d.id,...d.data()})); renderSafe();}));
+  unsub.push(onSnapshot(appointmentsCol,snap=>{S.appointments=snap.docs.map(d=>({id:d.id,...d.data()})); renderSafe();}));
+  unsub.push(onSnapshot(callsCol,snap=>{S.calls=snap.docs.map(d=>({id:d.id,...d.data()})); renderSafe();}));
+  unsub.push(onSnapshot(creditsCol,snap=>{S.credits=snap.docs.map(d=>({id:d.id,...d.data()})); renderSafe();}));
+  unsub.push(onSnapshot(query(activityCol,orderBy("ts","desc")),snap=>{S.activity=snap.docs.map(d=>({id:d.id,...d.data()})); renderSafe();}));
+  onSnapshot(settingsDocRef,snap=>{ if(snap.exists()){ S.settings={...S.settings,...snap.data()}; applyFontSize(); applyTheme(S.settings.theme||"light"); renderSafe(); } });
+}
+async function seedServices(){
+  const defaults=[{name:"Halı Yıkama",price:60},{name:"Koltuk Yıkama",price:150},{name:"Perde Yıkama",price:40},{name:"Battaniye Yıkama",price:80}];
+  for(const s of defaults){ try{ await addDoc(servicesCol,s);}catch(e){} }
+}
+async function logActivity(message,type="genel"){
+  try{ await addDoc(activityCol,{message,type,ts:Date.now()}); }catch(e){}
+}
+async function saveSettings(){
+  await setDoc(settingsDocRef,S.settings,{merge:true});
+  toast("Ayarlar kaydedildi");
+}
+function applyFontSize(){
+  document.body.classList.remove("fs-compact","fs-large");
+  if(S.settings.fontSize==="compact") document.body.classList.add("fs-compact");
+  if(S.settings.fontSize==="large") document.body.classList.add("fs-large");
+}
+
+/* ---- Themes ---- */
+const THEMES={
+  light:{label:"Açık Mavi (Varsayılan)",accent:"#2196f3",dark:false},
+  dark:{label:"Karanlık Mod",accent:"#4da3ff",dark:true},
+  green:{label:"Yeşil",accent:"#27ae60",dark:false},
+  purple:{label:"Mor",accent:"#9b59b6",dark:false},
+  red:{label:"Kırmızı",accent:"#e74c3c",dark:false},
+  orange:{label:"Turuncu",accent:"#f5a623",dark:false},
+  darkgreen:{label:"Karanlık Yeşil",accent:"#3ddc84",dark:true},
+  darkpurple:{label:"Karanlık Mor",accent:"#b389f0",dark:true}
+};
+function applyTheme(key){
+  const t = THEMES[key] || THEMES.light;
+  document.documentElement.style.setProperty("--blue",t.accent);
+  document.documentElement.style.setProperty("--blue-dark",t.accent);
+  document.body.classList.toggle("theme-dark", !!t.dark);
+  try{ localStorage.setItem("halitel_theme", key); }catch(e){}
+  S.settings.theme=key;
+}
+
+/* ---------- Helpers ---------- */
+function toast(msg){
+  const t=document.createElement("div"); t.className="toast"; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2200);
+}
+function showFirestoreError(err){
+  const code=err?.code||"";
+  let msg="Kayıt sırasında bir hata oluştu: "+(err?.message||err);
+  if(code==="permission-denied"){
+    msg="Kaydedilemedi: Firestore izin hatası (permission-denied). Firebase Console → Firestore Database → Rules kısmından yazma iznini kontrol et.";
+  } else if(code==="unavailable"){
+    msg="Kaydedilemedi: İnternet bağlantısı yok veya Firestore'a ulaşılamıyor.";
+  } else if(code==="not-found" || (err?.message||"").includes("database")){
+    msg="Kaydedilemedi: Firestore veritabanı bu projede henüz oluşturulmamış olabilir. Firebase Console → Firestore Database → 'Veritabanı Oluştur' adımını tamamla.";
+  } else if(code==="failed-precondition"){
+    msg="Kaydedilemedi: Firestore veritabanı henüz hazır değil.";
+  }
+  alert(msg);
+  toast("Kayıt başarısız — ayrıntı için uyarıyı oku");
+}
+function fmtDate(ts){ if(!ts) return "-"; const d=(typeof ts==='number')?new Date(ts):new Date(ts); return d.toLocaleDateString('tr-TR'); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function addDaysStr(days){ const d=new Date(); d.setDate(d.getDate()+Number(days)); return d.toISOString().slice(0,10); }
+function money(n){ return (Number(n)||0).toLocaleString('tr-TR')+" ₺"; }
+function uidCode(){ return Math.random().toString(36).slice(2,9).toUpperCase(); }
+function esc(s){ return (s||"").toString().replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function custById(id){ return S.customers.find(c=>c.id===id); }
+function activeCustomers(){ return S.customers.filter(c=>!c.deletedAt); }
+function ordersByStatus(st){ return S.orders.filter(o=>o.status===st); }
+function customerNumber(id){
+  const sorted=S.customers.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const idx=sorted.findIndex(c=>c.id===id);
+  return idx>=0? idx+1 : "-";
+}
+function daysToBirthday(bday){
+  if(!bday) return null;
+  const today=new Date(); today.setHours(0,0,0,0);
+  const d=new Date(bday);
+  let next=new Date(today.getFullYear(), d.getMonth(), d.getDate());
+  if(next<today) next=new Date(today.getFullYear()+1, d.getMonth(), d.getDate());
+  return Math.round((next-today)/86400000);
+}
+function custOrders(id){ return S.orders.filter(o=>o.customerId===id); }
+function custStats(id){
+  const orders=custOrders(id);
+  const open=orders.filter(o=>o.status!=="teslim_edildi" && o.status!=="iptal");
+  const history=orders.filter(o=>o.status==="teslim_edildi");
+  const openTotal=open.reduce((a,o)=>a+(Number(o.total)||0),0);
+  const collected=history.reduce((a,o)=>a+(Number(o.total)||0),0);
+  const credit=S.credits.filter(c=>c.customerId===id && !c.paid).reduce((a,c)=>a+(Number(c.amount)||0),0);
+  let totalM2=0, totalAdet=0;
+  orders.forEach(o=>(o.items||[]).forEach(it=>{
+    if(Number(it.en)>0 || Number(it.boy)>0) totalM2+=(Number(it.en)||0)*(Number(it.boy)||0);
+    else totalAdet+=Number(it.adet)||1;
+  }));
+  return {open,history,openTotal,collected,credit,debt:credit+openTotal,totalM2,totalAdet};
+}
+
+/* ---------- Navigation ---------- */
+const NAV=[
+  {id:"home",label:"Ana Ekran",ic:"🏠"},
+  {id:"customers",label:"Müşteriler",ic:"👥"},
+  {id:"admin",label:"Yönetici",ic:"🗂️"},
+  {id:"settings",label:"Ayarlar",ic:"✨"}
+];
+function renderNav(){
+  const build=(mobile)=>NAV.map(n=>`<div class="navitem ${S.view===n.id?'active':''}" data-action="go" data-view="${n.id}">
+      <span class="ic">${n.ic}</span><span>${n.label}</span></div>`).join("");
+  document.getElementById("bottomNav").innerHTML = build(true);
+  document.getElementById("sideNav").innerHTML = `<div style="font-weight:800;color:var(--blue);padding:8px 14px 16px;">MENÜ</div>`+build(false);
+}
+
+/* ---------- Modal system ---------- */
+function openModal(html){
+  const root=document.getElementById("modalRoot");
+  const bg=document.createElement("div"); bg.className="modalbg";
+  bg.innerHTML=`<div class="modal">${html}<div class="close" data-action="closeModal">✕</div></div>`;
+  bg.addEventListener("click",(e)=>{ if(e.target===bg) closeModal(); });
+  root.appendChild(bg);
+}
+function closeModal(){
+  const root=document.getElementById("modalRoot");
+  if(root.lastChild) root.removeChild(root.lastChild);
+}
+
+/* ================= VIEWS ================= */
+
+function viewHome(){
+  const counts={
+    alinacak: ordersByStatus("alinacak").length,
+    yikamada: ordersByStatus("yikamada").length,
+    hazir: ordersByStatus("hazir").length,
+    teslim_edilecek: ordersByStatus("teslim_edilecek").length,
+    tumop: S.orders.filter(o=>o.status!=="teslim_edildi" && o.status!=="iptal").length,
+    randevu: S.appointments.filter(a=>a.status!=="tamamlandi").length
+  };
+  return `
+  <h2 class="pagetitle">Yönet, Takip Et, Büyüt.</h2>
+  <div class="statusrow" style="--c:#f5a623" data-action="orderlist" data-status="alinacak"><b>Teslim Alınacaklar</b><span class="badge" style="color:#f5a623">${counts.alinacak}</span></div>
+  <div class="statusrow" style="--c:#e74c3c" data-action="orderlist" data-status="yikamada"><b>Yıkamada Olanlar</b><span class="badge" style="color:#e74c3c">${counts.yikamada}</span></div>
+  <div class="statusrow" style="--c:#27ae60" data-action="orderlist" data-status="hazir"><b>Hazır Olanlar</b><span class="badge" style="color:#27ae60">${counts.hazir}</span></div>
+  <div class="statusrow" style="--c:#2196f3" data-action="orderlist" data-status="teslim_edilecek"><b>Teslim Edilecekler</b><span class="badge" style="color:#2196f3">${counts.teslim_edilecek}</span></div>
+  <div class="statusrow" style="--c:#9b59b6" data-action="orderlist" data-status="tumop"><b>Tüm Operasyonlar</b><span class="badge" style="color:#9b59b6">${counts.tumop}</span></div>
+  <div class="statusrow" style="--c:#3f51b5" data-action="go" data-view="appointments"><b>Randevular</b><span class="badge" style="color:#3f51b5">${counts.randevu}</span></div>
+  <div class="grid2" style="margin-top:14px;">
+    <div class="btn green" data-action="go" data-view="calls">📞 Çağrı Geçmişi</div>
+    <div class="btn blue" data-action="daysummary">📊 Gün Özeti</div>
+    <div class="btn red" data-action="expenseform">➕ Gider Ekle</div>
+    <div class="btn orange" data-action="findorder">🔎 Sipariş Bul</div>
+  </div>`;
+}
+
+function viewCustomers(){
+  const st=S._custFilter||"tumu"; const q=(S._custSearch||"").toLowerCase();
+  const orderFilter=S._custOrderFilter||"tumu"; const bdayFilter=S._custBdayFilter||"tumu";
+  let list=activeCustomers();
+  if(st==="aktif") list=list.filter(c=>S.orders.some(o=>o.customerId===c.id && o.status!=="teslim_edildi" && o.status!=="iptal"));
+  if(st==="kara") list=list.filter(c=>c.blacklist);
+  if(st==="favori") list=list.filter(c=>c.favorite);
+  if(orderFilter==="acik") list=list.filter(c=>S.orders.some(o=>o.customerId===c.id && o.status!=="teslim_edildi" && o.status!=="iptal"));
+  if(orderFilter==="yok") list=list.filter(c=>!S.orders.some(o=>o.customerId===c.id));
+  if(bdayFilter==="buay") list=list.filter(c=>c.birthday && new Date(c.birthday).getMonth()===new Date().getMonth());
+  if(bdayFilter==="yaklasan") list=list.filter(c=>{const d=daysToBirthday(c.birthday); return d!==null && d<=30;});
+  if(q) list=list.filter(c=>(c.name||"").toLowerCase().includes(q) || (c.phones||[]).some(p=>p.includes(q)) || (c.address||"").toLowerCase().includes(q));
+  const selMode=!!S._selectMode; const sel=S._selectedIds||new Set();
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+    <h2 class="pagetitle" style="margin:0;">Müşteriler</h2>
+    <div style="display:flex;gap:8px;">
+      <button class="btn ${selMode?'blue':'outline'} small" data-action="toggleselectmode">${selMode?'✕ Vazgeç':'☑️ Seç'}</button>
+      <button class="btn green small" data-action="exportmenu">👥 Aktar</button>
+      <button class="btn blue small" data-action="customerform">+ Ekle</button>
+    </div>
+  </div>
+  <div class="grid2" style="margin-bottom:10px;">
+    <select onchange="window._setCustFilter('order',this.value)">
+      <option value="tumu" ${orderFilter==='tumu'?'selected':''}>📦 Sipariş: Tümü</option>
+      <option value="acik" ${orderFilter==='acik'?'selected':''}>Açık Siparişi Olanlar</option>
+      <option value="yok" ${orderFilter==='yok'?'selected':''}>Hiç Sipariş Vermemiş</option>
+    </select>
+    <select onchange="window._setCustFilter('bday',this.value)">
+      <option value="tumu" ${bdayFilter==='tumu'?'selected':''}>🎁 Doğum Tarihi: Tümü</option>
+      <option value="buay" ${bdayFilter==='buay'?'selected':''}>Bu Ay Doğanlar</option>
+      <option value="yaklasan" ${bdayFilter==='yaklasan'?'selected':''}>Yaklaşan 30 Gün</option>
+    </select>
+  </div>
+  <div class="searchbar">🔎 <input placeholder="İsim, telefon veya adres ara..." value="${esc(S._custSearch||"")}" data-bind="custSearch"></div>
+  <div class="tabs">
+    <div class="tab ${st==='tumu'?'active':''}" data-action="custfilter" data-f="tumu">👥 Tümü</div>
+    <div class="tab ${st==='aktif'?'active':''}" data-action="custfilter" data-f="aktif">🛒 Aktif Siparişli</div>
+    <div class="tab ${st==='kara'?'active':''}" data-action="custfilter" data-f="kara">🚫 Kara Liste</div>
+    <div class="tab ${st==='favori'?'active':''}" data-action="custfilter" data-f="favori">⭐ Favoriler</div>
+  </div>
+  <div class="small-muted" style="margin-bottom:8px;">Toplam: ${list.length} müşteri</div>
+  ${selMode && sel.size? `<div class="card" style="display:flex;gap:8px;align-items:center;position:sticky;top:70px;z-index:5;">
+    <b>${sel.size} seçili</b>
+    <button class="btn red small" style="margin-left:auto;" data-action="bulkdelete">🗑️ Sil</button>
+    <button class="btn blue small" data-action="bulkexport">⬇️ Dışa Aktar</button>
+  </div>`:""}
+  ${list.length? list.map(c=>{
+    const lastOrder=S.orders.filter(o=>o.customerId===c.id).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];
+    const phone=(c.phones||[])[0]||"";
+    const isSel=sel.has(c.id);
+    return `<div class="custcard">
+      <div style="display:flex;justify-content:space-between;gap:8px;" ${selMode?`data-action="toggleselect" data-id="${c.id}"`:`data-action="customerdetail" data-id="${c.id}"`}>
+        <div style="flex:1;min-width:0;">
+          <h3>${esc(c.name)} <span class="small-muted">#${customerNumber(c.id)}</span> ${c.blacklist?'<span class="pill" style="background:#e74c3c">Kara Liste</span>':''} ${c.favorite?'⭐':''}</h3>
+          <div class="row">📞 ${esc(phone||"-")}</div>
+          ${lastOrder?`<div class="row">🕒 Son sipariş: ${fmtDate(lastOrder.createdAt)}</div>`:""}
+          <div class="row">📍 ${esc(c.address||c.district||"-")}</div>
+        </div>
+        ${selMode? `<div style="font-size:24px;">${isSel?'✅':'⬜'}</div>` : `
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <a class="iconbtn" href="tel:${esc(phone)}" title="Ara" onclick="event.stopPropagation();">📞</a>
+          <a class="iconbtn g" target="_blank" href="https://wa.me/${esc(phone.replace(/\D/g,''))}" title="WhatsApp" onclick="event.stopPropagation();">💬</a>
+          <button class="iconbtn o" data-action="ordercreate" data-cust="${c.id}" title="Sipariş Oluştur" onclick="event.stopPropagation();">🛒</button>
+        </div>`}
+      </div>
+      ${selMode?"":`<div class="cardactions">
+        <span data-action="quickmsg" data-id="${c.id}">💬 Mesaj</span>
+        <span data-action="quickloc" data-id="${c.id}">📍 Konum</span>
+        <span data-action="customerform" data-id="${c.id}">✏️ Düzenle</span>
+        <span data-action="deletecustomer" data-id="${c.id}" style="color:#e74c3c;">🗑️ Sil</span>
+      </div>`}
+    </div>`;
+  }).join("") : `<div class="empty">Kayıt bulunamadı.</div>`}
+  `;
+}
+
+function viewCustomerForm(editId){
+  const c = editId? custById(editId) : null;
+  return `
+  <h2 class="pagetitle">${c? 'Müşteriyi Güncelle':'Yeni Müşteri Kaydı'}</h2>
+  <div class="card">
+    <label class="flabel">Müşteri Adı</label>
+    <input id="f_name" value="${esc(c?.name||"")}" placeholder="Ad Soyad">
+    <label class="flabel">Telefon</label>
+    <input id="f_phone1" value="${esc((c?.phones||[])[0]||"")}" placeholder="Telefon 1">
+    <input id="f_phone2" value="${esc((c?.phones||[])[1]||"")}" placeholder="Telefon 2 (opsiyonel)">
+    <label class="flabel">İlçe / Semt</label>
+    <input id="f_district" list="districtlist" value="${esc(c?.district||"")}" placeholder="İlçe seçin veya yazın">
+    <datalist id="districtlist">
+      <option>Merkez</option><option>Ağaçören</option><option>Eskil</option><option>Gülağaç</option>
+      <option>Güzelyurt</option><option>Ortaköy</option><option>Sarıyahşi</option><option>Sultanhanı</option>
+    </datalist>
+    <label class="flabel">Adres</label>
+    <textarea id="f_address" rows="3" placeholder="Açık adres">${esc(c?.address||"")}</textarea>
+    <label class="flabel">Doğum Tarihi (opsiyonel)</label>
+    <input id="f_birthday" type="date" value="${esc(c?.birthday||"")}">
+    <button class="btn outline" style="margin-bottom:10px;" data-action="capturelocation">📍 Konumumu Kaydet</button>
+    <div class="hint" id="locHint">${c?.lat? `Konum kayıtlı: ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`:"Konum henüz kaydedilmedi"}</div>
+    <label class="togglerow"><span class="txt"><b>Kara Listede</b><span>Bu müşteriyi kara listeye al</span></span>
+      <label class="switch"><input type="checkbox" id="f_black" ${c?.blacklist?'checked':''}><span class="slider"></span></label>
+    </label>
+    <label class="togglerow"><span class="txt"><b>Favori</b><span>Hızlı erişim için favorilere ekle</span></span>
+      <label class="switch"><input type="checkbox" id="f_fav" ${c?.favorite?'checked':''}><span class="slider"></span></label>
+    </label>
+    <label class="flabel">Not</label>
+    <textarea id="f_note" rows="2" placeholder="Notlar">${esc(c?.note||"")}</textarea>
+  </div>
+  <button class="btn blue" data-action="savecustomer" data-id="${editId||''}">✓ Müşteriyi Kaydet</button>
+  `;
+}
+
+function viewCustomerDetail(id){
+  const c=custById(id); if(!c) return `<div class="empty">Müşteri bulunamadı</div>`;
+  const stats=custStats(id);
+  const tab=S._custDetailTab||"ozet";
+  const phone=(c.phones||[])[0]||"";
+  const initial=(c.name||"?").trim().charAt(0).toUpperCase();
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <h2 class="pagetitle" style="margin:0;">Müşteri Detayı</h2>
+    <div style="display:flex;gap:10px;font-size:20px;">
+      <span data-action="quickloc" data-id="${id}" style="cursor:pointer;">🧭</span>
+      <span data-action="customerform" data-id="${id}" style="cursor:pointer;">✏️</span>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;gap:14px;align-items:center;">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;flex:none;">${esc(initial)}</div>
+      <div>
+        <h3 style="margin:0;">${esc(c.name)}</h3>
+        <span class="small-muted">Müşteri #${customerNumber(id)}</span>
+      </div>
+    </div>
+    <div class="actionrow">
+      <a class="btn blue" style="flex:1" href="tel:${esc(phone)}">📞 ${esc(phone||'-')}</a>
+      <a class="btn green" style="flex:1;background:#25d366" target="_blank" href="https://wa.me/${esc(phone.replace(/\D/g,''))}">💬 WhatsApp</a>
+    </div>
+    <div class="row">📍 ${esc(c.address||'-')} ${c.district?`(${esc(c.district)})`:''}</div>
+    ${c.birthday?`<div class="row">🎂 ${fmtDate(c.birthday)}</div>`:""}
+    ${c.note? `<div class="row">📝 ${esc(c.note)}</div>`:""}
+  </div>
+  <div class="card" style="background:#e74c3c;color:#fff;">
+    <div class="small-muted" style="color:#ffe3e0;">Toplam Borç</div>
+    <h2 style="margin:4px 0 10px;color:#fff;">${money(stats.debt)}</h2>
+    <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.3);padding-top:10px;font-size:13px;">
+      <span>🟠 Veresiye: <b>${money(stats.credit)}</b></span>
+      <span>🔵 Açık Siparişler: <b>${money(stats.openTotal)}</b></span>
+    </div>
+  </div>
+  <div class="toolgrid" style="grid-template-columns:1fr 1fr;">
+    <div class="tool" style="background:#fdf1e0;">💼<br><b>${money(stats.credit)}</b><br><span class="small-muted">Veresiye</span></div>
+    <div class="tool" style="background:#e8f8ee;">💵<br><b>${money(stats.collected)}</b><br><span class="small-muted">Toplam Tahsilat</span></div>
+    <div class="tool" style="background:#eaf3ff;">⏱️<br><b>${stats.open.length}</b><br><span class="small-muted">Açık Sipariş</span></div>
+    <div class="tool" style="background:#f3ecff;">✅<br><b>${stats.history.length}</b><br><span class="small-muted">Geçmiş Sipariş</span></div>
+  </div>
+  <button class="btn green" style="margin:12px 0;" data-action="ordercreate" data-cust="${id}">+ Sipariş Ekle</button>
+  <div class="card" style="text-align:center;display:flex;justify-content:space-around;">
+    <div><b>${stats.totalM2.toFixed(2)} m²</b><div class="small-muted">Toplam Alan</div></div>
+    <div><b>${stats.totalAdet}</b><div class="small-muted">Toplam Adet</div></div>
+  </div>
+  <div class="tabs">
+    <div class="tab ${tab==='ozet'?'active':''}" data-action="custdetailtab" data-t="ozet">📊 Özet</div>
+    <div class="tab ${tab==='acik'?'active':''}" data-action="custdetailtab" data-t="acik">⏱️ Açık Siparişler</div>
+    <div class="tab ${tab==='gecmis'?'active':''}" data-action="custdetailtab" data-t="gecmis">✅ Geçmiş Siparişler</div>
+  </div>
+  ${renderCustOrdersTab(tab,stats)}
+  `;
+}
+function renderCustOrdersTab(tab,stats){
+  if(tab==="ozet"){
+    const all=[...stats.open,...stats.history].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,5);
+    return `<h3>Son Hareketler</h3>${all.length? all.map(orderMiniCard).join("") : `<div class="empty">Henüz sipariş yok.</div>`}`;
+  }
+  if(tab==="acik") return stats.open.length? stats.open.map(orderMiniCard).join("") : `<div class="empty">Açık sipariş yok.</div>`;
+  return stats.history.length? stats.history.map(orderMiniCard).join("") : `<div class="empty">Geçmiş sipariş yok.</div>`;
+}
+function orderMiniCard(o){
+  return `<div class="custcard" data-action="orderdetail" data-id="${o.id}">
+    <h3>${esc(o.customerName)} — ${money(o.total)}</h3>
+    <div class="row">${statusPill(o.status)} &nbsp; 📅 ${fmtDate(o.orderDate)}</div>
+  </div>`;
+}
+
+function statusLabel(st){
+  return ({alinacak:"Teslim Alınacak",yikamada:"Yıkamada",hazir:"Hazır",teslim_edilecek:"Teslim Edilecek",teslim_edildi:"Teslim Edildi",iptal:"İptal"})[st]||st;
+}
+function statusColor(st){
+  return ({alinacak:"#f5a623",yikamada:"#e74c3c",hazir:"#27ae60",teslim_edilecek:"#2196f3",teslim_edildi:"#7a8699",iptal:"#c0392b"})[st]||"#999";
+}
+function statusPill(st){ return `<span class="pill" style="background:${statusColor(st)}">${statusLabel(st)}</span>`; }
+
+function viewCustomerActionsHtml(id){
+  const c=custById(id); if(!c) return "";
+  const phone=(c.phones||[])[0]||"";
+  return `
+  <h2 class="pagetitle">${esc(c.name)}</h2>
+  <div class="row">📞 ${esc(phone)}</div>
+  <div class="row">📍 ${esc(c.address||"-")}</div>
+  <div class="actionrow">
+    <a class="btn green" style="flex:1" href="tel:${esc(phone)}" data-action="logcall" data-id="${id}">📞 Ara</a>
+    <a class="btn blue" style="flex:1" href="sms:${esc(phone)}" data-action="logcall" data-id="${id}">💬 SMS</a>
+    <a class="btn green" style="flex:1;background:#25d366" target="_blank" href="https://wa.me/${esc(phone.replace(/\D/g,''))}" data-action="logcall" data-id="${id}">🟢 WhatsApp</a>
+  </div>
+  <div class="linkrow" data-action="customerdetail" data-id="${id}"><div class="ic" style="background:#2196f3">👤</div><div class="txt"><b>Müşteri Kartına Git</b><span>Sipariş geçmişi, zaman çizelgesi</span></div></div>
+  <div class="linkrow" data-action="ordercreate" data-cust="${id}"><div class="ic" style="background:#27ae60">🛒</div><div class="txt"><b>Sipariş Oluştur</b><span>Yeni hizmet kaydı oluştur</span></div></div>
+  <div class="linkrow" data-action="customerform" data-id="${id}"><div class="ic" style="background:#3f51b5">✏️</div><div class="txt"><b>Bilgileri Güncelle</b><span>Telefon, adres, notları güncelle</span></div></div>
+  <div class="linkrow" data-action="deletecustomer" data-id="${id}" style="background:#fdecea"><div class="ic" style="background:#e74c3c">🗑️</div><div class="txt"><b style="color:#e74c3c">Müşteriyi Sil</b><span>Arşive alınır, Geri Dönüşüm Kutusu'ndan geri yüklenebilir</span></div></div>
+  `;
+}
+
+function viewOrderCreateForm(custId, editId){
+  const o = editId? S.orders.find(x=>x.id===editId): null;
+  const c = custId? custById(custId) : (o? custById(o.customerId): null);
+  window._draftItems = o? JSON.parse(JSON.stringify(o.items||[])) : (window._draftItems && !editId ? window._draftItems : []);
+  return `
+  <h2 class="pagetitle">${o?'Siparişi Düzenle':'Sipariş Oluştur'} - ${esc(c?.name||"")}</h2>
+  <div class="card">
+    <label class="flabel">Araç</label>
+    <select id="f_vehicle">
+      <option value="">Seçiniz</option>
+      ${S.vehicles.map(v=>`<option value="${v.id}" ${o?.vehicleId===v.id?'selected':''}>${esc(v.name)} (${esc(v.plate||'')})</option>`).join("")}
+    </select>
+    <label class="flabel">Sipariş Tarihi</label>
+    <input type="date" id="f_orderdate" value="${o?.orderDate||todayStr()}">
+    <label class="flabel">Teslim Tarihi</label>
+    <input type="date" id="f_deliverydate" value="${o?.deliveryDate||addDaysStr(S.settings.deliveryDays)}">
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <b>Sepet</b><button class="btn blue small" data-action="additem">+ Ürün Ekle</button>
+    </div>
+    <div id="itemsWrap">${renderItemRows()}</div>
+    <div style="text-align:right;font-weight:800;margin-top:8px;">Toplam: <span id="cartTotal">${money(cartTotal())}</span></div>
+  </div>
+  <div class="card">
+    <label class="flabel">Ödeme Yöntemi</label>
+    <select id="f_payment">
+      <option value="nakit" ${o?.paymentMethod==='nakit'?'selected':''}>Nakit</option>
+      <option value="kart" ${o?.paymentMethod==='kart'?'selected':''}>Kart</option>
+      <option value="havale" ${o?.paymentMethod==='havale'?'selected':''}>Havale</option>
+    </select>
+    <label class="flabel">Not</label>
+    <textarea id="f_ordernote" rows="2">${esc(o?.notes||"")}</textarea>
+  </div>
+  <button class="btn green" data-action="saveorder" data-cust="${c?.id||''}" data-id="${editId||''}">✓ Siparişi Kaydet</button>
+  `;
+}
+function renderItemRows(){
+  const items=window._draftItems||[];
+  if(!items.length) return `<div class="small-muted" style="padding:8px 0;">Henüz ürün eklenmedi.</div>`;
+  return items.map((it,idx)=>{
+    const sizeMode=S.settings.showSizeInput;
+    return `<div class="orderitemrow">
+      <select onchange="window._itemChange(${idx},'name',this.value)" style="grid-column:1/3;">
+        ${S.services.map(s=>`<option value="${esc(s.name)}" data-price="${s.price}" ${it.name===s.name?'selected':''}>${esc(s.name)}</option>`).join("")}
+      </select>
+      ${sizeMode? `
+        <input type="number" step="0.01" placeholder="En (m)" value="${it.en||''}" onchange="window._itemChange(${idx},'en',this.value)">
+        <input type="number" step="0.01" placeholder="Boy (m)" value="${it.boy||''}" onchange="window._itemChange(${idx},'boy',this.value)">
+      `:`
+        <input type="number" placeholder="Adet" value="${it.adet||1}" onchange="window._itemChange(${idx},'adet',this.value)">
+        <div></div>
+      `}
+      <input type="number" placeholder="Birim Fiyat" value="${it.price||''}" onchange="window._itemChange(${idx},'price',this.value)">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <b>${money(itemSubtotal(it))}</b>
+        <span style="color:#e74c3c;cursor:pointer;" onclick="window._removeItem(${idx})">🗑️</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+function itemSubtotal(it){
+  if(Number(it.en)>0 || Number(it.boy)>0){ const m2=(Number(it.en)||0)*(Number(it.boy)||0); return m2*(Number(it.price)||0); }
+  return (Number(it.adet)||1)*(Number(it.price)||0);
+}
+function cartTotal(){ return (window._draftItems||[]).reduce((a,it)=>a+itemSubtotal(it),0); }
+window._itemChange=(idx,field,val)=>{
+  const it=window._draftItems[idx]; it[field]= (field==='name')? val : val;
+  if(field==='name'){ const svc=S.services.find(s=>s.name===val); if(svc) it.price=svc.price; }
+  document.getElementById('itemsWrap').innerHTML=renderItemRows();
+  document.getElementById('cartTotal').textContent=money(cartTotal());
+};
+window._removeItem=(idx)=>{ window._draftItems.splice(idx,1); document.getElementById('itemsWrap').innerHTML=renderItemRows(); document.getElementById('cartTotal').textContent=money(cartTotal()); };
+window._setCustFilter=(kind,val)=>{
+  if(kind==='order') S._custOrderFilter=val; else S._custBdayFilter=val;
+  render();
+};
+
+function viewOrderDetail(id){
+  const o=S.orders.find(x=>x.id===id); if(!o) return `<div class="empty">Sipariş bulunamadı</div>`;
+  const c=custById(o.customerId);
+  const vehicle=S.vehicles.find(v=>v.id===o.vehicleId);
+  const trackUrl = o.trackingCode? `${location.origin}${location.pathname}?track=${o.trackingCode}` : "";
+  return `
+  <h2 class="pagetitle">Sipariş Detayı ${statusPill(o.status)}</h2>
+  <div class="card">
+    <b>Müşteri Bilgileri</b><br><br>
+    <div class="row">👤 ${esc(o.customerName)}</div>
+    <div class="row">📞 ${esc(o.phone||'-')}
+      <a href="https://wa.me/${esc((o.phone||'').replace(/\D/g,''))}" target="_blank">🟢</a>
+      <a href="sms:${esc(o.phone||'')}">💬</a>
+    </div>
+    <div class="row">📍 ${esc(o.address||'-')}</div>
+    <div class="row">🚗 ${vehicle? esc(vehicle.name)+' ('+esc(vehicle.plate||'')+')':'Araç atanmadı'}</div>
+    <div class="row">📅 Sipariş: ${fmtDate(o.orderDate)} &nbsp; | &nbsp; Teslim: ${fmtDate(o.deliveryDate)}</div>
+    <button class="btn blue small" style="margin-top:8px;" data-action="gettrack" data-id="${o.id}">🔗 Takip Linki Oluştur / Kopyala</button>
+  </div>
+  <div class="card">
+    <b>Sipariş Özeti</b> <span class="small-muted">(${(o.items||[]).length} ürün)</span>
+    ${(o.items||[]).map(it=>`<div class="row" style="justify-content:space-between;"><span>${esc(it.name)} ${(Number(it.en)>0||Number(it.boy)>0)? `(${it.en}x${it.boy}m)`:`x${it.adet||1}`}</span><b>${money(itemSubtotal(it))}</b></div>`).join("")}
+    <div style="text-align:right;font-weight:800;margin-top:8px;">Toplam: ${money(o.total)}</div>
+  </div>
+  <div class="toolgrid">
+    <div class="tool" data-action="ordercreate" data-cust="${o.customerId}" data-edit="${o.id}"><span class="ic">🛒</span>Sepeti Düzenle</div>
+    <div class="tool" data-action="printlabel" data-id="${o.id}"><span class="ic">🏷️</span>Etiket</div>
+    <div class="tool" data-action="printreceipt" data-id="${o.id}"><span class="ic">🧾</span>Fiş</div>
+    <div class="tool" data-action="customerdetail" data-id="${o.customerId}"><span class="ic">👤</span>Müşteri Kartı</div>
+    <div class="tool" data-action="changestatus" data-id="${o.id}"><span class="ic">🔄</span>Durum</div>
+    <div class="tool" data-action="notifyorder" data-id="${o.id}"><span class="ic">🔔</span>Bildirim</div>
+  </div>
+  `;
+}
+
+function viewOrderList(status){
+  const title=({alinacak:"Teslim Alınacaklar",yikamada:"Yıkamada",hazir:"Hazır Olanlar",teslim_edilecek:"Teslim Edilecekler",tumop:"Tüm Operasyonlar"})[status]||"Siparişler";
+  let list = status==="tumop"? S.orders.filter(o=>o.status!=="teslim_edildi"&&o.status!=="iptal") : ordersByStatus(status);
+  list=list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  return `
+  <h2 class="pagetitle">${title} <span class="small-muted">(${list.length})</span></h2>
+  ${list.length? list.map(o=>`
+    <div class="custcard">
+      <div data-action="orderdetail" data-id="${o.id}">
+        <h3>${esc(o.customerName)} — ${money(o.total)}</h3>
+        <div class="row">📍 ${esc(o.address||'-')}</div>
+        <div class="row">📅 ${fmtDate(o.orderDate)} &nbsp; ${statusPill(o.status)}</div>
+      </div>
+      <div class="actionrow" style="margin:10px 0 0;">
+        <a class="iconbtn" href="tel:${esc(o.phone||'')}">📞</a>
+        <a class="iconbtn g" target="_blank" href="https://wa.me/${esc((o.phone||'').replace(/\D/g,''))}">💬</a>
+        <button class="btn blue small" style="flex:1" data-action="orderdetail" data-id="${o.id}">Sepet</button>
+        <button class="btn orange small" style="flex:1" data-action="changestatus" data-id="${o.id}">Durum</button>
+      </div>
+    </div>`).join("") : `<div class="empty">Kayıt yok.</div>`}
+  `;
+}
+
+function viewAppointments(){
+  const list=S.appointments.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h2 class="pagetitle" style="margin:0;">Randevular</h2>
+    <button class="btn blue small" data-action="appointmentform">+ Randevu Ekle</button>
+  </div>
+  ${list.length? list.map(a=>`
+    <div class="custcard">
+      <h3>${esc(a.name)} ${a.status==='tamamlandi'?'<span class="pill" style="background:#27ae60">Tamamlandı</span>':''}</h3>
+      <div class="row">📞 ${esc(a.phone||'-')}</div>
+      <div class="row">📅 ${a.date||'-'} ${a.time||''}</div>
+      ${a.note?`<div class="row">📝 ${esc(a.note)}</div>`:""}
+      <div class="actionrow" style="margin-top:8px;">
+        <button class="btn green small" style="flex:1" data-action="apptdone" data-id="${a.id}">✓ Tamamlandı</button>
+        <button class="btn red small" style="flex:1" data-action="apptdel" data-id="${a.id}">Sil</button>
+      </div>
+    </div>`).join("") : `<div class="empty">Randevu yok.</div>`}
+  `;
+}
+function viewAppointmentForm(){
+  return `
+  <h2 class="pagetitle">Yeni Randevu</h2>
+  <div class="card">
+    <label class="flabel">Müşteri</label>
+    <select id="a_cust"><option value="">Seçiniz (opsiyonel)</option>${activeCustomers().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
+    <label class="flabel">Ad Soyad</label><input id="a_name">
+    <label class="flabel">Telefon</label><input id="a_phone">
+    <label class="flabel">Tarih</label><input type="date" id="a_date" value="${todayStr()}">
+    <label class="flabel">Saat</label><input type="time" id="a_time">
+    <label class="flabel">Not</label><textarea id="a_note" rows="2"></textarea>
+  </div>
+  <button class="btn blue" data-action="saveappointment">✓ Kaydet</button>
+  `;
+}
+
+function viewCalls(){
+  const list=S.calls.slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+  return `<h2 class="pagetitle">Çağrı Geçmişi</h2>
+  ${list.length? list.map(c=>`<div class="custcard"><h3>${esc(c.name)}</h3><div class="row">📞 ${esc(c.phone)} — ${c.type}</div><div class="row small-muted">${new Date(c.ts).toLocaleString('tr-TR')}</div></div>`).join(""):`<div class="empty">Çağrı kaydı yok.</div>`}`;
+}
+
+/* ---- Admin (Yönetici Paneli) ---- */
+const TOOLS=[
+  {id:"ayarlar",label:"Ayarlar",ic:"⚙️",color:"#eaf3ff"},
+  {id:"tanimlar",label:"Tanımlar",ic:"📋",color:"#f3ecff"},
+  {id:"ekip",label:"Ekip Yönetimi",ic:"👥",color:"#eafaf1"},
+  {id:"veresiye",label:"Veresiyeler",ic:"✍️",color:"#eaf3ff"},
+  {id:"raporlar",label:"Raporlar",ic:"📊",color:"#eaf7fa"},
+  {id:"kasa",label:"Kasa",ic:"🏧",color:"#fdeceb"},
+  {id:"arac",label:"Araç Takip",ic:"🚗",color:"#eef0fd"},
+  {id:"toplusms",label:"Toplu SMS",ic:"📢",color:"#fdeef4"},
+  {id:"whatsapppzr",label:"WhatsApp Pazarlama",ic:"🚀",color:"#eafaf1"},
+  {id:"kpi",label:"KPI Bildirimleri",ic:"🔔",color:"#eaf3ff"},
+  {id:"bildirim",label:"Bildirim Merkezi",ic:"📥",color:"#eafaf1"},
+  {id:"entegrasyon",label:"Entegrasyonlar",ic:"🔗",color:"#eaf3ff"},
+  {id:"geridonusum",label:"Geri Dönüşüm Kutusu",ic:"🗑️",color:"#f1f1f1"},
+];
+function viewAdmin(){
+  const tab=S._adminTab||"araclar";
+  const income=S.orders.filter(o=>o.status==='teslim_edildi').reduce((a,o)=>a+(Number(o.total)||0),0);
+  const expense=S.expenses.reduce((a,e)=>a+(Number(e.amount)||0),0);
+  return `
+  <h2 class="pagetitle">Yönetici Paneli</h2>
+  <div class="card">
+    <b>Genel Özet</b>
+    <div class="row" style="justify-content:space-between;"><span>Toplam Gelir</span><b style="color:#27ae60">${money(income)}</b></div>
+    <div class="row" style="justify-content:space-between;"><span>Toplam Gider</span><b style="color:#e74c3c">${money(expense)}</b></div>
+    <div class="row" style="justify-content:space-between;"><span>Net</span><b>${money(income-expense)}</b></div>
+    <div class="row" style="justify-content:space-between;"><span>Müşteri / Sipariş</span><b>${activeCustomers().length} / ${S.orders.length}</b></div>
+  </div>
+  <div class="tabs">
+    <div class="tab ${tab==='araclar'?'active':''}" data-action="admintab" data-t="araclar">Araçlar</div>
+    <div class="tab ${tab==='aktivite'?'active':''}" data-action="admintab" data-t="aktivite">Aktivite</div>
+  </div>
+  ${tab==='araclar'? `<div class="toolgrid">${TOOLS.map(t=>`<div class="tool" style="background:${t.color}" data-action="admintool" data-t="${t.id}"><span class="ic">${t.ic}</span>${t.label}</div>`).join("")}</div>`
+   : `<div>${S.activity.slice(0,60).map(a=>`<div class="custcard"><div class="row">🕒 ${new Date(a.ts).toLocaleString('tr-TR')}</div><div>${esc(a.message)}</div></div>`).join("")||'<div class="empty">Aktivite yok.</div>'}</div>`}
+  `;
+}
+function viewAdminTool(t){
+  if(t==="ayarlar") return viewSettings();
+  if(t==="tanimlar") return viewServices();
+  if(t==="ekip") return viewStaff();
+  if(t==="veresiye") return viewCredits();
+  if(t==="raporlar") return viewReports();
+  if(t==="kasa") return viewCashbox();
+  if(t==="arac") return viewVehicles();
+  if(t==="toplusms") return viewBulk("sms");
+  if(t==="whatsapppzr") return viewBulk("wa");
+  if(t==="kpi") return viewKpi();
+  if(t==="bildirim") return viewNotifCenter();
+  if(t==="entegrasyon") return viewIntegrations();
+  if(t==="geridonusum") return viewTrash();
+  return `<div class="empty">Bulunamadı</div>`;
+}
+
+function viewServices(){
+  return `<h2 class="pagetitle">Tanımlar — Hizmetler</h2>
+  <div class="card">
+    <label class="flabel">Yeni Hizmet Adı</label><input id="svc_name" placeholder="Örn: Halı Yıkama">
+    <label class="flabel">Fiyat (birim/m²)</label><input id="svc_price" type="number">
+    <button class="btn blue" data-action="addservice">+ Ekle</button>
+  </div>
+  ${S.services.map(s=>`<div class="custcard"><h3>${esc(s.name)}</h3><div class="row">💰 ${money(s.price)} <span style="margin-left:auto;color:#e74c3c;cursor:pointer;" data-action="delservice" data-id="${s.id}">Sil</span></div></div>`).join("")}
+  `;
+}
+function viewStaff(){
+  return `<h2 class="pagetitle">Ekip Yönetimi</h2>
+  <div class="card">
+    <label class="flabel">Ad Soyad</label><input id="st_name">
+    <label class="flabel">Görev</label><input id="st_role" placeholder="Şoför / Operatör">
+    <label class="flabel">Telefon</label><input id="st_phone">
+    <button class="btn blue" data-action="addstaff">+ Ekle</button>
+  </div>
+  ${S.staff.map(s=>`<div class="custcard"><h3>${esc(s.name)}</h3><div class="row">${esc(s.role||'-')} — 📞 ${esc(s.phone||'-')} <span style="margin-left:auto;color:#e74c3c;cursor:pointer;" data-action="delstaff" data-id="${s.id}">Sil</span></div></div>`).join("")||'<div class="empty">Personel yok.</div>'}
+  `;
+}
+function viewCredits(){
+  const total=S.credits.filter(c=>!c.paid).reduce((a,c)=>a+(Number(c.amount)||0),0);
+  return `<h2 class="pagetitle">Veresiyeler <span class="small-muted">(Bakiye: ${money(total)})</span></h2>
+  <div class="card">
+    <label class="flabel">Müşteri</label>
+    <select id="cr_cust">${activeCustomers().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
+    <label class="flabel">Tutar</label><input id="cr_amount" type="number">
+    <label class="flabel">Not</label><input id="cr_note">
+    <button class="btn blue" data-action="addcredit">+ Veresiye Ekle</button>
+  </div>
+  ${S.credits.map(c=>{const cu=custById(c.customerId);return `<div class="custcard"><h3>${esc(cu?.name||c.customerId)} — ${money(c.amount)} ${c.paid?'<span class="pill" style="background:#27ae60">Ödendi</span>':''}</h3>
+  ${c.note?`<div class="row">📝 ${esc(c.note)}</div>`:""}
+  ${!c.paid?`<button class="btn green small" data-action="paycredit" data-id="${c.id}">Ödendi İşaretle</button>`:""}</div>`;}).join("")||'<div class="empty">Kayıt yok.</div>'}
+  `;
+}
+function viewReports(){
+  const income=S.orders.filter(o=>o.status==='teslim_edildi').reduce((a,o)=>a+(Number(o.total)||0),0);
+  const expense=S.expenses.reduce((a,e)=>a+(Number(e.amount)||0),0);
+  const byCust={}; S.orders.forEach(o=>{byCust[o.customerName]=(byCust[o.customerName]||0)+ (Number(o.total)||0);});
+  const top=Object.entries(byCust).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return `<h2 class="pagetitle">Raporlar</h2>
+  <div class="card"><table class="rpt">
+    <tr><td>Toplam Sipariş</td><td style="text-align:right;"><b>${S.orders.length}</b></td></tr>
+    <tr><td>Toplam Gelir</td><td style="text-align:right;color:#27ae60;"><b>${money(income)}</b></td></tr>
+    <tr><td>Toplam Gider</td><td style="text-align:right;color:#e74c3c;"><b>${money(expense)}</b></td></tr>
+    <tr><td>Net Kâr</td><td style="text-align:right;"><b>${money(income-expense)}</b></td></tr>
+    <tr><td>Aktif Müşteri</td><td style="text-align:right;"><b>${activeCustomers().length}</b></td></tr>
+  </table></div>
+  <div class="card"><b>En Çok Sipariş Veren Müşteriler</b>
+  ${top.map(([n,v])=>`<div class="row" style="justify-content:space-between;"><span>${esc(n)}</span><b>${money(v)}</b></div>`).join("")||'<div class="empty">Veri yok</div>'}</div>
+  `;
+}
+function viewCashbox(){
+  const byMethod={nakit:0,kart:0,havale:0};
+  S.orders.filter(o=>o.status==='teslim_edildi').forEach(o=>{byMethod[o.paymentMethod||'nakit']+=Number(o.total)||0;});
+  const byExp={yakit:0,malzeme:0,diger:0};
+  S.expenses.forEach(e=>{byExp[e.type||'diger']+=Number(e.amount)||0;});
+  const totalIn=byMethod.nakit+byMethod.kart+byMethod.havale;
+  const totalOut=byExp.yakit+byExp.malzeme+byExp.diger;
+  return `<h2 class="pagetitle">Kasa</h2>
+  <div class="card"><b>Gelir</b><div class="grid2" style="margin-top:8px;">
+    <div class="tool" style="background:#eafaf1">Nakit<br><b>${money(byMethod.nakit)}</b></div>
+    <div class="tool" style="background:#eaf3ff">Kart<br><b>${money(byMethod.kart)}</b></div>
+    <div class="tool" style="background:#f3ecff">Havale<br><b>${money(byMethod.havale)}</b></div>
+  </div></div>
+  <div class="card"><b>Gider</b><div class="grid2" style="margin-top:8px;">
+    <div class="tool" style="background:#fdeceb">Yakıt<br><b>${money(byExp.yakit)}</b></div>
+    <div class="tool" style="background:#fdeef4">Malzeme<br><b>${money(byExp.malzeme)}</b></div>
+    <div class="tool" style="background:#eef0fd">Diğer<br><b>${money(byExp.diger)}</b></div>
+  </div></div>
+  <div class="card" style="text-align:center;"><b>Net Kasa</b><h2>${money(totalIn-totalOut)}</h2></div>
+  `;
+}
+function viewVehicles(){
+  return `<h2 class="pagetitle">Araç Takip / Tanımlar</h2>
+  <div class="card">
+    <label class="flabel">Araç Adı</label><input id="v_name" placeholder="Örn: Lotus 1">
+    <label class="flabel">Plaka</label><input id="v_plate" placeholder="80AAC298">
+    <button class="btn blue" data-action="addvehicle">+ Araç Ekle</button>
+  </div>
+  ${S.vehicles.map(v=>`<div class="custcard"><h3>🚗 ${esc(v.name)}</h3><div class="row">${esc(v.plate||'-')} <span style="margin-left:auto;color:#e74c3c;cursor:pointer;" data-action="delvehicle" data-id="${v.id}">Sil</span></div></div>`).join("")||'<div class="empty">Araç yok.</div>'}
+  `;
+}
+function viewBulk(mode){
+  return `<h2 class="pagetitle">${mode==='sms'?'Toplu SMS':'WhatsApp Pazarlama'}</h2>
+  <div class="card">
+    <label class="flabel">Mesaj</label>
+    <textarea id="bulk_msg" rows="3" placeholder="Mesajınızı yazın..."></textarea>
+    <label class="flabel">Alıcılar</label>
+    <div style="max-height:220px;overflow:auto;border:1px solid #eee;border-radius:10px;padding:8px;">
+    ${activeCustomers().map(c=>`<label style="display:flex;gap:8px;align-items:center;padding:6px 0;"><input type="checkbox" class="bulk-cb" value="${c.id}"><span>${esc(c.name)} — ${esc((c.phones||[])[0]||'-')}</span></label>`).join("")}
+    </div>
+    <button class="btn ${mode==='sms'?'blue':'green'}" style="margin-top:10px;" data-action="sendbulk" data-mode="${mode}">${mode==='sms'?'📢 SMS Gönder':'🚀 WhatsApp ile Aç'}</button>
+  </div>
+  <div class="hint">Not: Tarayıcı güvenlik kısıtlamaları nedeniyle mesajlar tek tek cihazınızın SMS/WhatsApp uygulamasında açılır.</div>
+  `;
+}
+function viewKpi(){
+  return `<h2 class="pagetitle">KPI Bildirimleri</h2>
+  <div class="card">
+    <label class="flabel">Günlük Satış Hedefi (₺)</label>
+    <input id="kpi_target" type="number" value="${S.settings.kpiTarget||0}">
+    <label class="togglerow"><span class="txt"><b>Hedef altı uyarı</b><span>Günlük gelir hedefin altında kalırsa bildir</span></span>
+    <label class="switch"><input type="checkbox" id="kpi_warn" ${S.settings.kpiWarn?'checked':''}><span class="slider"></span></label></label>
+    <button class="btn blue" data-action="savekpi">Kaydet</button>
+  </div>
+  `;
+}
+function viewNotifCenter(){
+  return `<h2 class="pagetitle">Bildirim Merkezi</h2>
+  ${S.activity.length? S.activity.slice(0,100).map(a=>`<div class="custcard"><div class="row small-muted">${new Date(a.ts).toLocaleString('tr-TR')}</div><div>${esc(a.message)}</div></div>`).join(""):'<div class="empty">Bildirim yok.</div>'}
+  `;
+}
+function viewIntegrations(){
+  return `<h2 class="pagetitle">Entegrasyonlar</h2>
+  <div class="card">
+    <label class="flabel">WhatsApp Business API Anahtarı</label><input id="int_wa" value="${esc(S.settings.integrations?.whatsappKey||'')}">
+    <label class="flabel">SMS Sağlayıcı API Anahtarı</label><input id="int_sms" value="${esc(S.settings.integrations?.smsKey||'')}">
+    <button class="btn blue" data-action="saveintegrations">Kaydet</button>
+  </div>
+  <div class="hint">Bu alanlar sadece anahtarları güvenli şekilde saklar; gerçek gönderim için sağlayıcı entegrasyon kurulumu gereklidir.</div>
+  `;
+}
+function viewTrash(){
+  const list=S.customers.filter(c=>c.deletedAt);
+  return `<h2 class="pagetitle">Geri Dönüşüm Kutusu</h2>
+  ${list.length? list.map(c=>`<div class="custcard"><h3>${esc(c.name)}</h3><div class="row">📞 ${esc((c.phones||[])[0]||'-')}</div>
+  <div class="actionrow"><button class="btn green small" style="flex:1" data-action="restorecustomer" data-id="${c.id}">Geri Yükle</button>
+  <button class="btn red small" style="flex:1" data-action="permadelete" data-id="${c.id}">Kalıcı Sil</button></div></div>`).join(""):'<div class="empty">Boş.</div>'}
+  `;
+}
+
+/* ---- Settings ---- */
+function viewSettings(){
+  const stab=S._setTab||"program";
+  const N=S.settings.notif;
+  return `
+  <h2 class="pagetitle">Ayarlar</h2>
+  <div class="tabs">
+    <div class="tab ${stab==='program'?'active':''}" data-action="settab" data-t="program">Program Ayarları</div>
+    <div class="tab ${stab==='kullanici'?'active':''}" data-action="settab" data-t="kullanici">Kullanıcı Ayarları</div>
+    <div class="tab ${stab==='export'?'active':''}" data-action="settab" data-t="export">Dışa Aktar</div>
+  </div>
+  ${stab==='program'? `
+  <div class="card">
+    <label class="flabel">Teslimat Süreniz (gün)</label>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="iconbtn" data-action="dd" data-d="-1">-</button>
+      <b style="font-size:20px;">${S.settings.deliveryDays}</b>
+      <button class="iconbtn" data-action="dd" data-d="1">+</button>
+    </div>
+  </div>
+  <div class="card">
+    <label class="togglerow"><span class="txt"><b>Pazar Günü Kapalı</b><span>Pazar günleri teslim yapılmasın</span></span><label class="switch"><input type="checkbox" id="s_sunday" ${S.settings.sundayClosed?'checked':''}><span class="slider"></span></label></label>
+    <label class="flabel">Minimum İndirim Eşiği (TRY)</label><input id="s_mindisc" type="number" value="${S.settings.minDiscount}">
+    <label class="togglerow"><span class="txt"><b>Sepette En x Boy Girişi</b><span>Ürün boyutlarını giriş ekranında göster</span></span><label class="switch"><input type="checkbox" id="s_size" ${S.settings.showSizeInput?'checked':''}><span class="slider"></span></label></label>
+    <label class="flabel">Şehir</label><input id="s_city" value="${esc(S.settings.city)}">
+    <label class="flabel">SMS Başlığı</label><input id="s_smsheader" value="${esc(S.settings.smsHeader)}">
+  </div>
+  <div class="card">
+    <b>Bildirim Ayarları</b>
+    ${[
+      ["yeniSiparis","Yeni Sipariş Oluşturunca","Yeni sipariş bildirimi gönder"],
+      ["teslimAlinca","Siparişi Teslim Alınca","Teslim alındı bildirimi"],
+      ["yikamadanHazira","Yıkamadan Hazıra Atılınca","Halı hazır olduğunda müşteriye bildirim"],
+      ["teslimatListesi","Teslimat Listesine Gönderilince","Teslimat hazırlık bildirimi"],
+      ["teslimEdilince","Teslim Edilince","Teslimat tamamlandı bildirimi"],
+      ["randevuOlustur","Randevu Oluşturunca","Yeni randevu bildirimi"],
+      ["randevuHatirlatma","Randevu Hatırlatma","Randevu öncesi hatırlatma bildirimi"],
+      ["randevuBaslayinca","Randevu Başlayınca","Yerinde hizmet başladı bildirimi"],
+      ["randevuTamamlaninca","Randevu Tamamlanınca","Randevu tamamlandı bildirimi"],
+      ["iptal","İptal Edilince","İptal bildirimi gönder"]
+    ].map(([k,t,d])=>`<label class="togglerow"><span class="txt"><b>${t}</b><span>${d}</span></span><label class="switch"><input type="checkbox" class="notif-cb" data-k="${k}" ${N[k]?'checked':''}><span class="slider"></span></label></label>`).join("")}
+  </div>
+  <button class="btn blue" data-action="saveprogram">Ayarları Kaydet</button>
+  `:""}
+  ${stab==='kullanici'? `
+  <div class="card">
+    <b>Hesabım</b>
+    <div class="row" style="margin-top:8px;">👤 ${esc(currentUser?.displayName||"-")}</div>
+    <div class="row">✉️ ${esc(currentUser?.email||"-")}</div>
+    <button class="btn red" style="margin-top:10px;" data-action="logout">🚪 Çıkış Yap</button>
+  </div>
+  <div class="card">
+    <b>Tema</b>
+    <p class="small-muted" style="margin:4px 0 10px;">Uygulama görünümünü ve karanlık modu seç</p>
+    ${Object.entries(THEMES).map(([k,t])=>`
+    <div class="themeswatch ${S.settings.theme===k?'active':''}" data-action="selecttheme" data-theme="${k}">
+      <div class="dot" style="background:${t.accent};${t.dark?'box-shadow:inset 0 0 0 3px #0f1620;':''}"></div>
+      <div class="txt"><b>${t.label}</b>${t.dark?'<span style="display:block;font-size:11px;color:var(--muted);">Karanlık mod</span>':''}</div>
+      ${S.settings.theme===k?'<span style="margin-left:auto;color:var(--blue);font-weight:800;">✓</span>':''}
+    </div>`).join("")}
+  </div>
+  <div class="card">
+    <b>Liste ve kartlarda kullanılacak yazı boyutunu seçin</b>
+    ${[["compact","Kompakt","Daha çok kayıt görün, küçük yazı"],["standard","Standart","Dengeli görünüm (önerilen)"],["large","Büyük","Yaşlı kullanıcılar için daha okunaklı"]].map(([v,l,d])=>`
+    <label class="linkrow" style="cursor:pointer;"><input type="radio" name="fs" value="${v}" ${S.settings.fontSize===v?'checked':''} style="width:20px;height:20px;"><div class="txt"><b>${l}</b><span>${d}</span></div></label>`).join("")}
+  </div>
+  <button class="btn blue" data-action="savefontsize">Kaydet</button>
+  `:""}
+  ${stab==='export'? `
+  <div class="card">
+    <b>Tüm Müşterileri ve Adresleri İndir</b>
+    <p class="small-muted">Kayıtlı tüm müşterilerinizi (ad, telefon, adres, ilçe, not) dışa aktarın.</p>
+    <button class="btn blue" style="margin-bottom:10px;" data-action="exportcsv">⬇️ CSV olarak indir (Excel)</button>
+    <button class="btn green" data-action="exportvcf">📇 Rehbere Aktar (VCF)</button>
+  </div>
+  <div class="hint">CSV dosyasını Excel/Google Sheets ile açabilirsiniz. VCF dosyasını telefon rehberinize aktararak WhatsApp'ta isimleri görebilirsiniz. Bu özellik yalnızca firma sahibine görünür.</div>
+  `:""}
+  `;
+}
+
+/* ================= AUTH VIEWS ================= */
+function renderAuth(){
+  document.getElementById("appShell").style.display="none";
+  const root=document.getElementById("authRoot");
+  root.style.display="flex";
+  if(authView==="login") root.innerHTML=authLoginHtml();
+  else if(authView==="register") root.innerHTML=authRegisterHtml();
+  else root.innerHTML=authForgotHtml();
+}
+function authLoginHtml(){
+  return `<div class="authcard">
+    <div style="text-align:center;font-size:36px;margin-bottom:2px;">🇹🇷</div>
+    <div class="authlogo">H</div>
+    <h2>HaliTel'e Giriş Yap</h2>
+    <p class="sub">Hesabınla giriş yaparak devam et</p>
+    <div class="autherr" id="authErr"></div>
+    <div class="authok" id="authOk"></div>
+    <label class="flabel">E-posta</label>
+    <input id="au_email" type="email" placeholder="ornek@gmail.com" autocomplete="username">
+    <label class="flabel">Şifre</label>
+    <input id="au_pass" type="password" placeholder="Şifreniz" autocomplete="current-password">
+    <div class="authlink" style="text-align:right;margin:-4px 0 14px;" data-action="showforgot">Şifremi Unuttum</div>
+    <button class="btn blue" data-action="dologin">Giriş Yap</button>
+    <div class="authlink" data-action="showregister" style="margin-top:16px;">Hesabın yok mu? Kayıt Ol</div>
+    <div style="text-align:center;margin-top:22px;font-size:12px;color:var(--muted);">🇹🇷 Erhancan tarafından bu program yapılmıştır</div>
+  </div>`;
+}
+function authRegisterHtml(){
+  return `<div class="authcard">
+    <div style="text-align:center;font-size:36px;margin-bottom:2px;">🇹🇷</div>
+    <div class="authlogo">H</div>
+    <h2>Hesap Oluştur</h2>
+    <p class="sub">Gmail adresinle kayıt ol, hemen başla</p>
+    <div class="autherr" id="authErr"></div>
+    <div class="authok" id="authOk"></div>
+    <label class="flabel">Ad Soyad</label>
+    <input id="au_name" placeholder="Ad Soyad">
+    <label class="flabel">E-posta (Gmail)</label>
+    <input id="au_email" type="email" placeholder="ornek@gmail.com" autocomplete="username">
+    <label class="flabel">Şifre</label>
+    <input id="au_pass" type="password" placeholder="En az 6 karakter" autocomplete="new-password">
+    <label class="flabel">Şifre (Tekrar)</label>
+    <input id="au_pass2" type="password" placeholder="Şifreni tekrar gir" autocomplete="new-password">
+    <button class="btn green" data-action="doregister">Kayıt Ol</button>
+    <div class="authlink" data-action="showlogin" style="margin-top:16px;">Zaten hesabın var mı? Giriş Yap</div>
+    <div style="text-align:center;margin-top:22px;font-size:12px;color:var(--muted);">🇹🇷 Erhancan tarafından bu program yapılmıştır</div>
+  </div>`;
+}
+function authForgotHtml(){
+  return `<div class="authcard">
+    <div style="text-align:center;font-size:36px;margin-bottom:2px;">🇹🇷</div>
+    <div class="authlogo">H</div>
+    <h2>Şifremi Unuttum</h2>
+    <p class="sub">E-posta adresine şifre sıfırlama bağlantısı gönderelim</p>
+    <div class="autherr" id="authErr"></div>
+    <div class="authok" id="authOk"></div>
+    <label class="flabel">E-posta</label>
+    <input id="au_email" type="email" placeholder="ornek@gmail.com" autocomplete="username">
+    <button class="btn orange" data-action="doforgot">Sıfırlama Bağlantısı Gönder</button>
+    <div class="authlink" data-action="showlogin" style="margin-top:16px;">Girişe dön</div>
+    <div style="text-align:center;margin-top:22px;font-size:12px;color:var(--muted);">🇹🇷 Erhancan tarafından bu program yapılmıştır</div>
+  </div>`;
+}
+function authErr(msg){
+  const e=document.getElementById("authErr"); const o=document.getElementById("authOk");
+  if(o) o.classList.remove("show");
+  if(e){ e.textContent=friendlyAuthError(msg); e.classList.add("show"); }
+}
+function authOk(msg){
+  const e=document.getElementById("authErr"); const o=document.getElementById("authOk");
+  if(e) e.classList.remove("show");
+  if(o){ o.textContent=msg; o.classList.add("show"); }
+}
+function friendlyAuthError(code){
+  const map={
+    "auth/invalid-email":"Geçersiz e-posta adresi.",
+    "auth/user-not-found":"Bu e-posta ile kayıtlı kullanıcı bulunamadı.",
+    "auth/wrong-password":"Şifre hatalı.",
+    "auth/invalid-credential":"E-posta veya şifre hatalı.",
+    "auth/email-already-in-use":"Bu e-posta zaten kayıtlı. Giriş yapmayı deneyin.",
+    "auth/weak-password":"Şifre en az 6 karakter olmalı.",
+    "auth/missing-password":"Lütfen şifre girin.",
+    "auth/too-many-requests":"Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin."
+  };
+  return map[code] || "Bir hata oluştu, lütfen tekrar deneyin.";
+}
+async function doLogin(){
+  const email=document.getElementById("au_email").value.trim();
+  const pass=document.getElementById("au_pass").value;
+  if(!email||!pass){ authErr("auth/missing-password"); return; }
+  try{ await signInWithEmailAndPassword(auth,email,pass); }
+  catch(e){ authErr(e.code); }
+}
+async function doRegister(){
+  const name=document.getElementById("au_name").value.trim();
+  const email=document.getElementById("au_email").value.trim();
+  const pass=document.getElementById("au_pass").value;
+  const pass2=document.getElementById("au_pass2").value;
+  if(!name||!email||!pass){ authErr("auth/missing-password"); return; }
+  if(pass!==pass2){ authErr("nomatch"); document.getElementById("authErr").textContent="Şifreler eşleşmiyor."; document.getElementById("authErr").classList.add("show"); return; }
+  try{
+    const cred=await createUserWithEmailAndPassword(auth,email,pass);
+    await updateProfile(cred.user,{displayName:name});
+  }catch(e){ authErr(e.code); }
+}
+async function doForgot(){
+  const email=document.getElementById("au_email").value.trim();
+  if(!email){ authErr("auth/invalid-email"); return; }
+  try{ await sendPasswordResetEmail(auth,email); authOk("Sıfırlama bağlantısı e-postana gönderildi. Gelen kutunu kontrol et."); }
+  catch(e){ authErr(e.code); }
+}
+async function doLogout(){
+  await signOut(auth);
+}
+
+/* ================= Master render ================= */
+function currentBody(){
+  switch(S.view){
+    case "home": return viewHome();
+    case "customers": return viewCustomers();
+    case "customerform": return viewCustomerForm(S._editCustId);
+    case "customerdetail": return viewCustomerDetail(S._selCustId);
+    case "ordercreate": return viewOrderCreateForm(S._orderCustId, S._orderEditId);
+    case "orderdetail": return viewOrderDetail(S._selOrderId);
+    case "orderlist": return viewOrderList(S._orderListStatus);
+    case "appointments": return viewAppointments();
+    case "appointmentform": return viewAppointmentForm();
+    case "calls": return viewCalls();
+    case "admin": return viewAdmin();
+    case "admintool": return viewAdminTool(S._adminToolId);
+    case "settings": return viewSettings();
+    default: return viewHome();
+  }
+}
+function render(){
+  renderNav();
+  document.getElementById("app").innerHTML = currentBody();
+}
+
+/* ================= Actions (event delegation) ================= */
+document.addEventListener("click", async (e)=>{
+  const el = e.target.closest("[data-action]");
+  if(!el) return;
+  const action = el.dataset.action;
+  try{
+
+  if(action==="showlogin"){ authView="login"; renderAuth(); return; }
+  if(action==="showregister"){ authView="register"; renderAuth(); return; }
+  if(action==="showforgot"){ authView="forgot"; renderAuth(); return; }
+  if(action==="dologin"){ await doLogin(); return; }
+  if(action==="doregister"){ await doRegister(); return; }
+  if(action==="doforgot"){ await doForgot(); return; }
+  if(action==="logout"){ if(confirm("Çıkış yapmak istediğine emin misin?")) await doLogout(); return; }
+
+  if(action==="go"){ S.view=el.dataset.view; closeModal(); render(); return; }
+  if(action==="notifcenter"){ S.view="admintool"; S._adminToolId="bildirim"; closeModal(); render(); return; }
+  if(action==="closeModal"){ closeModal(); return; }
+
+  if(action==="orderlist"){ S.view="orderlist"; S._orderListStatus=el.dataset.status; closeModal(); render(); return; }
+  if(action==="customerform"){ S.view="customerform"; S._editCustId=el.dataset.id||null; closeModal(); render(); return; }
+  if(action==="customerdetail"){ S.view="customerdetail"; S._selCustId=el.dataset.id; S._custDetailTab="ozet"; render(); closeModal(); return; }
+  if(action==="custdetailtab"){ S._custDetailTab=el.dataset.t; render(); return; }
+  if(action==="customeractions"){ openModal(viewCustomerActionsHtml(el.dataset.id)); return; }
+  if(action==="logcall"){
+    const c=custById(el.dataset.id); const phone=(c?.phones||[])[0]||"";
+    await addDoc(callsCol,{customerId:c.id,name:c.name,phone,type:el.getAttribute("href")?.startsWith("tel")?"Arama":(el.getAttribute("href")?.startsWith("sms")?"SMS":"WhatsApp"),ts:Date.now()});
+    return;
+  }
+  if(action==="ordercreate"){ S.view="ordercreate"; S._orderCustId=el.dataset.cust||null; S._orderEditId=el.dataset.edit||null; window._draftItems = el.dataset.edit? undefined : []; closeModal(); render(); return; }
+  if(action==="additem"){ window._draftItems=window._draftItems||[]; const def=S.services[0]; window._draftItems.push({name:def?.name||"", price:def?.price||0, en:"",boy:"",adet:1}); document.getElementById("itemsWrap").innerHTML=renderItemRows(); document.getElementById("cartTotal").textContent=money(cartTotal()); return; }
+  if(action==="saveorder"){ await saveOrder(el.dataset.cust, el.dataset.id||null); return; }
+  if(action==="orderdetail"){ S.view="orderdetail"; S._selOrderId=el.dataset.id; closeModal(); render(); return; }
+  if(action==="changestatus"){ openModal(statusPickerHtml(el.dataset.id)); return; }
+  if(action==="setstatus"){ await setStatus(el.dataset.id, el.dataset.status); return; }
+  if(action==="gettrack"){ await genTrackingLink(el.dataset.id); return; }
+  if(action==="notifyorder"){ const o=S.orders.find(x=>x.id===el.dataset.id); await logActivity(`Manuel bildirim gönderildi: ${o.customerName} — ${statusLabel(o.status)}`); toast("Bildirim gönderildi (simülasyon)"); return; }
+  if(action==="printlabel"){ printOrder(el.dataset.id,"label"); return; }
+  if(action==="printreceipt"){ printOrder(el.dataset.id,"receipt"); return; }
+
+  if(action==="custfilter"){ S._custFilter=el.dataset.f; render(); return; }
+  if(action==="toggleselectmode"){ S._selectMode=!S._selectMode; S._selectedIds=new Set(); render(); return; }
+  if(action==="toggleselect"){
+    S._selectedIds=S._selectedIds||new Set();
+    const id=el.dataset.id;
+    if(S._selectedIds.has(id)) S._selectedIds.delete(id); else S._selectedIds.add(id);
+    render(); return;
+  }
+  if(action==="bulkdelete"){
+    const ids=[...(S._selectedIds||[])];
+    if(!ids.length) return;
+    if(!confirm(`${ids.length} müşteri arşive alınsın mı?`)) return;
+    for(const id of ids){ await updateDoc(doc(db,"customers",id),{deletedAt:Date.now()}); }
+    S._selectMode=false; S._selectedIds=new Set();
+    toast("Seçilen müşteriler arşive alındı"); return;
+  }
+  if(action==="bulkexport"){
+    const ids=new Set(S._selectedIds||[]);
+    exportCSV(activeCustomers().filter(c=>ids.has(c.id)));
+    return;
+  }
+  if(action==="quickmsg"){ const c=custById(el.dataset.id); window.location.href=`sms:${(c.phones||[])[0]||''}`; return; }
+  if(action==="quickloc"){
+    const c=custById(el.dataset.id);
+    if(c.lat && c.lng) window.open(`https://www.google.com/maps?q=${c.lat},${c.lng}`,'_blank');
+    else if(c.address) window.open(`https://www.google.com/maps/search/${encodeURIComponent(c.address)}`,'_blank');
+    else toast("Konum kayıtlı değil");
+    return;
+  }
+  if(action==="exportmenu"){ openModal(`<h2 class="pagetitle">Dışa Aktar</h2>
+    <button class="btn blue" style="margin-bottom:10px;" data-action="exportcsv">⬇️ CSV indir</button>
+    <button class="btn green" data-action="exportvcf">📇 VCF (Rehber) indir</button>`); return; }
+  if(action==="exportcsv"){ exportCSV(); return; }
+  if(action==="exportvcf"){ exportVCF(); return; }
+
+  if(action==="capturelocation"){
+    if(!navigator.geolocation){ toast("Konum desteklenmiyor"); return; }
+    navigator.geolocation.getCurrentPosition(pos=>{
+      window._tmpLat=pos.coords.latitude; window._tmpLng=pos.coords.longitude;
+      document.getElementById("locHint").textContent=`Konum kaydedildi: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+    },()=>toast("Konum alınamadı"));
+    return;
+  }
+  if(action==="savecustomer"){ await saveCustomer(el.dataset.id||null); return; }
+  if(action==="deletecustomer"){ await deleteCustomer(el.dataset.id); return; }
+  if(action==="restorecustomer"){ await updateDoc(doc(db,"customers",el.dataset.id),{deletedAt:null}); toast("Geri yüklendi"); return; }
+  if(action==="permadelete"){ if(confirm("Kalıcı olarak silinsin mi?")){ await deleteDoc(doc(db,"customers",el.dataset.id)); toast("Kalıcı silindi"); } return; }
+
+  if(action==="expenseform"){ openModal(expenseFormHtml()); return; }
+  if(action==="saveexpense"){ await saveExpense(); return; }
+  if(action==="daysummary"){ openModal(daySummaryHtml()); return; }
+  if(action==="findorder"){ openModal(findOrderHtml()); return; }
+  if(action==="dofindorder"){ doFindOrder(); return; }
+
+  if(action==="appointmentform"){ S.view="appointmentform"; closeModal(); render(); return; }
+  if(action==="saveappointment"){ await saveAppointment(); return; }
+  if(action==="apptdone"){ await updateDoc(doc(db,"appointments",el.dataset.id),{status:"tamamlandi"}); return; }
+  if(action==="apptdel"){ await deleteDoc(doc(db,"appointments",el.dataset.id)); return; }
+
+  if(action==="admintab"){ S._adminTab=el.dataset.t; render(); return; }
+  if(action==="admintool"){ S.view="admintool"; S._adminToolId=el.dataset.t; closeModal(); render(); return; }
+  if(action==="addservice"){ const n=document.getElementById("svc_name").value.trim(); const p=Number(document.getElementById("svc_price").value)||0; if(n){ await addDoc(servicesCol,{name:n,price:p}); toast("Eklendi"); } return; }
+  if(action==="delservice"){ await deleteDoc(doc(db,"services",el.dataset.id)); return; }
+  if(action==="addstaff"){ const n=document.getElementById("st_name").value.trim(); if(n){ await addDoc(staffCol,{name:n,role:document.getElementById("st_role").value,phone:document.getElementById("st_phone").value}); toast("Eklendi"); } return; }
+  if(action==="delstaff"){ await deleteDoc(doc(db,"staff",el.dataset.id)); return; }
+  if(action==="addvehicle"){ const n=document.getElementById("v_name").value.trim(); if(n){ await addDoc(vehiclesCol,{name:n,plate:document.getElementById("v_plate").value}); toast("Araç eklendi"); } return; }
+  if(action==="delvehicle"){ await deleteDoc(doc(db,"vehicles",el.dataset.id)); return; }
+  if(action==="addcredit"){ const cid=document.getElementById("cr_cust").value; if(!cid){ toast("Önce müşteri ekleyin"); return; } const amount=Number(document.getElementById("cr_amount").value)||0; if(!amount){ toast("Tutar giriniz"); return; } await addDoc(creditsCol,{customerId:cid,amount,note:document.getElementById("cr_note").value,paid:false,ts:Date.now()}); toast("Veresiye eklendi"); return; }
+  if(action==="paycredit"){ await updateDoc(doc(db,"credits",el.dataset.id),{paid:true}); return; }
+  if(action==="sendbulk"){ sendBulk(el.dataset.mode); return; }
+  if(action==="savekpi"){ S.settings.kpiTarget=Number(document.getElementById("kpi_target").value)||0; S.settings.kpiWarn=document.getElementById("kpi_warn").checked; await saveSettings(); return; }
+  if(action==="saveintegrations"){ S.settings.integrations={whatsappKey:document.getElementById("int_wa").value,smsKey:document.getElementById("int_sms").value}; await saveSettings(); return; }
+
+  if(action==="settab"){ S._setTab=el.dataset.t; render(); return; }
+  if(action==="dd"){ S.settings.deliveryDays=Math.max(0,(S.settings.deliveryDays||0)+Number(el.dataset.d)); render(); return; }
+  if(action==="saveprogram"){ await saveProgramSettings(); return; }
+  if(action==="savefontsize"){ const v=document.querySelector('input[name="fs"]:checked')?.value||"standard"; S.settings.fontSize=v; applyFontSize(); await saveSettings(); return; }
+  if(action==="selecttheme"){ applyTheme(el.dataset.theme); render(); await saveSettings(); return; }
+
+  }catch(err){
+    console.error("Action error ["+action+"]:",err);
+    showFirestoreError(err);
+  }
+});
+document.addEventListener("input",(e)=>{
+  if(e.target.dataset && e.target.dataset.bind==="custSearch"){ S._custSearch=e.target.value; render(); const inp=document.querySelector('[data-bind=custSearch]'); if(inp){inp.focus(); inp.selectionStart=inp.selectionEnd=inp.value.length;} }
+});
+
+/* ---- Actions logic ---- */
+async function saveCustomer(id){
+  const name=document.getElementById("f_name").value.trim();
+  if(!name){ toast("Müşteri adı zorunlu"); return; }
+  const data={
+    name, phones:[document.getElementById("f_phone1").value.trim(),document.getElementById("f_phone2").value.trim()].filter(Boolean),
+    district:document.getElementById("f_district").value.trim(), address:document.getElementById("f_address").value.trim(),
+    birthday:document.getElementById("f_birthday").value||null,
+    blacklist:document.getElementById("f_black").checked, favorite:document.getElementById("f_fav").checked,
+    note:document.getElementById("f_note").value.trim()
+  };
+  if(window._tmpLat){ data.lat=window._tmpLat; data.lng=window._tmpLng; }
+  try{
+    if(id){ await updateDoc(doc(db,"customers",id),data); toast("Müşteri güncellendi"); await logActivity(`Müşteri güncellendi: ${name}`); }
+    else{ data.createdAt=Date.now(); await addDoc(customersCol,data); toast("Müşteri kaydedildi"); await logActivity(`Yeni müşteri eklendi: ${name}`); }
+    window._tmpLat=null; window._tmpLng=null;
+    S.view="customers"; render();
+  }catch(err){
+    console.error("saveCustomer error:",err);
+    showFirestoreError(err);
+  }
+}
+async function deleteCustomer(id){
+  if(!confirm("Müşteri arşive alınsın mı?")) return;
+  await updateDoc(doc(db,"customers",id),{deletedAt:Date.now()});
+  toast("Müşteri arşive alındı"); closeModal(); S.view="customers"; render();
+}
+async function saveOrder(custId,editId){
+  const c=custById(custId);
+  if(!c){ toast("Müşteri bulunamadı, lütfen tekrar deneyin"); return; }
+  const items=(window._draftItems||[]).filter(it=>it.name);
+  if(!items.length){ toast("En az bir ürün ekleyin"); return; }
+  const total=items.reduce((a,it)=>a+itemSubtotal(it),0);
+  const data={
+    customerId:custId, customerName:c.name, phone:(c.phones||[])[0]||"", address:c.address||"",
+    vehicleId:document.getElementById("f_vehicle").value||null,
+    orderDate:document.getElementById("f_orderdate").value, deliveryDate:document.getElementById("f_deliverydate").value,
+    items, total, paymentMethod:document.getElementById("f_payment").value, notes:document.getElementById("f_ordernote").value
+  };
+  if(editId){ await updateDoc(doc(db,"orders",editId),data); toast("Sipariş güncellendi"); }
+  else{
+    data.status="alinacak"; data.createdAt=Date.now(); data.trackingCode=uidCode();
+    await addDoc(ordersCol,data);
+    toast("Sipariş oluşturuldu");
+    if(S.settings.notif.yeniSiparis) await logActivity(`Yeni sipariş: ${c.name} — ${money(total)}`);
+  }
+  window._draftItems=[];
+  S.view = editId? "orderdetail":"customerdetail";
+  S._selOrderId=editId; S._selCustId=custId;
+  render();
+}
+const STATUS_FLOW=["alinacak","yikamada","hazir","teslim_edilecek","teslim_edildi","iptal"];
+function statusPickerHtml(id){
+  const o=S.orders.find(x=>x.id===id);
+  return `<h2 class="pagetitle">Durum Değiştir</h2>
+  <p class="small-muted">${esc(o.customerName)} için yeni durumu seç</p>
+  ${STATUS_FLOW.map(st=>`<div class="linkrow" data-action="setstatus" data-id="${id}" data-status="${st}" style="${o.status===st?'border:2px solid '+statusColor(st)+';':''}">
+    <div class="ic" style="background:${statusColor(st)}">${o.status===st?'✓':'●'}</div>
+    <div class="txt"><b>${statusLabel(st)}</b>${o.status===st?'<span>Mevcut durum</span>':''}</div>
+  </div>`).join("")}
+  `;
+}
+async function setStatus(id,next){
+  const o=S.orders.find(x=>x.id===id);
+  const patch={status:next};
+  if(next==="teslim_edildi") patch.deliveredAt=Date.now();
+  await updateDoc(doc(db,"orders",id),patch);
+  const notifKeyMap={alinacak:"teslimAlinca",yikamada:"teslimAlinca",hazir:"yikamadanHazira",teslim_edilecek:"teslimatListesi",teslim_edildi:"teslimEdilince",iptal:"iptal"};
+  const key=notifKeyMap[next];
+  if(key && S.settings.notif[key]) await logActivity(`Durum güncellendi: ${o.customerName} → ${statusLabel(next)}`);
+  toast("Durum: "+statusLabel(next));
+  closeModal();
+}
+async function genTrackingLink(id){
+  const o=S.orders.find(x=>x.id===id);
+  let code=o.trackingCode;
+  if(!code){ code=uidCode(); await updateDoc(doc(db,"orders",id),{trackingCode:code}); }
+  const url=`${location.origin}${location.pathname}?track=${code}`;
+  try{ await navigator.clipboard.writeText(url); toast("Takip linki kopyalandı"); }catch(e){ prompt("Takip linki:",url); }
+}
+function printOrder(id,mode){
+  const o=S.orders.find(x=>x.id===id); const c=custById(o.customerId);
+  const w=window.open("","_blank");
+  const content = mode==="label"?
+    `<h2>${esc(c?.name||o.customerName)}</h2><p>${esc(o.address||'')}</p><p>Teslim: ${fmtDate(o.deliveryDate)}</p><h1>#${o.id.slice(0,6).toUpperCase()}</h1>`
+    : `<h2>HaliTel Fiş</h2><p>${esc(c?.name||o.customerName)}</p><hr>${(o.items||[]).map(it=>`<div style="display:flex;justify-content:space-between;">${esc(it.name)}<span>${money(itemSubtotal(it))}</span></div>`).join("")}<hr><b>Toplam: ${money(o.total)}</b>`;
+  w.document.write(`<html><body style="font-family:sans-serif;padding:20px;">${content}</body></html>`); w.document.close(); w.print();
+}
+async function saveExpense(){
+  const type=document.getElementById("e_type").value; const amount=Number(document.getElementById("e_amount").value)||0;
+  const date=document.getElementById("e_date").value; const note=document.getElementById("e_note").value;
+  if(!amount){ toast("Tutar giriniz"); return; }
+  await addDoc(expensesCol,{type,amount,date,note});
+  await logActivity(`Gider eklendi: ${type} — ${money(amount)}`);
+  toast("Gider eklendi"); closeModal();
+}
+function expenseFormHtml(){
+  return `<h2 class="pagetitle">Gider Ekle</h2>
+  <label class="flabel">Tür</label>
+  <select id="e_type"><option value="yakit">Yakıt</option><option value="malzeme">Malzeme</option><option value="diger">Diğer</option></select>
+  <label class="flabel">Tutar</label><input id="e_amount" type="number">
+  <label class="flabel">Tarih</label><input id="e_date" type="date" value="${todayStr()}">
+  <label class="flabel">Not</label><textarea id="e_note" rows="2"></textarea>
+  <button class="btn red" data-action="saveexpense">✓ Kaydet</button>`;
+}
+function daySummaryHtml(){
+  const today=todayStr();
+  const dOrders=S.orders.filter(o=>o.status==='teslim_edildi' && (o.deliveredAt? new Date(o.deliveredAt).toISOString().slice(0,10)===today : false));
+  const dExp=S.expenses.filter(e=>e.date===today);
+  const income=dOrders.reduce((a,o)=>a+(Number(o.total)||0),0);
+  const expense=dExp.reduce((a,e)=>a+(Number(e.amount)||0),0);
+  return `<h2 class="pagetitle">Gün Özeti</h2>
+  <div class="row" style="justify-content:space-between;"><span>Gelir</span><b style="color:#27ae60">${money(income)}</b></div>
+  <div class="row" style="justify-content:space-between;"><span>Gider</span><b style="color:#e74c3c">${money(expense)}</b></div>
+  <div class="row" style="justify-content:space-between;"><span>Yeni Sipariş</span><b>+${S.orders.filter(o=>new Date(o.createdAt||0).toISOString().slice(0,10)===today).length}</b></div>
+  <div class="row" style="justify-content:space-between;"><span>Yeni Müşteri</span><b>+${S.customers.filter(c=>new Date(c.createdAt||0).toISOString().slice(0,10)===today).length}</b></div>`;
+}
+function findOrderHtml(){
+  return `<h2 class="pagetitle">Sipariş Bul</h2>
+  <input id="find_q" placeholder="Sipariş ID, müşteri adı, telefon veya plaka">
+  <button class="btn blue" data-action="dofindorder">Ara</button>
+  <div id="findResults" style="margin-top:10px;"></div>`;
+}
+function doFindOrder(){
+  const q=document.getElementById("find_q").value.toLowerCase();
+  const res=S.orders.filter(o=>o.id.toLowerCase().includes(q)||(o.customerName||"").toLowerCase().includes(q)||(o.phone||"").includes(q));
+  document.getElementById("findResults").innerHTML = res.length? res.map(o=>`<div class="custcard" data-action="orderdetail" data-id="${o.id}"><h3>${esc(o.customerName)}</h3><div class="row">${statusPill(o.status)} ${money(o.total)}</div></div>`).join("") : `<div class="empty">Bulunamadı</div>`;
+}
+async function saveAppointment(){
+  const cid=document.getElementById("a_cust").value; const c=cid?custById(cid):null;
+  const name=document.getElementById("a_name").value.trim()||c?.name||"";
+  if(!name){ toast("Ad giriniz"); return; }
+  await addDoc(appointmentsCol,{customerId:cid||null,name,phone:document.getElementById("a_phone").value||(c?.phones||[])[0]||"",date:document.getElementById("a_date").value,time:document.getElementById("a_time").value,note:document.getElementById("a_note").value,status:"bekliyor"});
+  if(S.settings.notif.randevuOlustur) await logActivity(`Yeni randevu: ${name}`);
+  toast("Randevu kaydedildi"); S.view="appointments"; render();
+}
+async function saveProgramSettings(){
+  document.querySelectorAll(".notif-cb").forEach(cb=>{ S.settings.notif[cb.dataset.k]=cb.checked; });
+  S.settings.sundayClosed=document.getElementById("s_sunday").checked;
+  S.settings.minDiscount=Number(document.getElementById("s_mindisc").value)||0;
+  S.settings.showSizeInput=document.getElementById("s_size").checked;
+  S.settings.city=document.getElementById("s_city").value;
+  S.settings.smsHeader=document.getElementById("s_smsheader").value;
+  await saveSettings();
+}
+function sendBulk(mode){
+  const ids=[...document.querySelectorAll(".bulk-cb:checked")].map(cb=>cb.value);
+  const msg=document.getElementById("bulk_msg").value;
+  if(!ids.length){ toast("Alıcı seçiniz"); return; }
+  const targets=ids.map(id=>custById(id)).filter(Boolean);
+  logActivity(`Toplu ${mode==='sms'?'SMS':'WhatsApp'} gönderildi: ${targets.length} müşteri`);
+  if(mode==="sms"){
+    const numbers=targets.map(t=>(t.phones||[])[0]).filter(Boolean).join(",");
+    window.location.href=`sms:${numbers}?body=${encodeURIComponent(msg)}`;
+  } else {
+    targets.forEach((t,i)=>{ const phone=(t.phones||[])[0]||""; setTimeout(()=>window.open(`https://wa.me/${phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`,'_blank'),i*300); });
+  }
+  toast("Gönderim başlatıldı");
+}
+
+/* ---- Export CSV / VCF (all customers & addresses) ---- */
+function exportCSV(list){
+  list = list || activeCustomers();
+  const rows=[["Ad","Telefon1","Telefon2","İlçe","Adres","Doğum Tarihi","Not","Kara Liste"]];
+  list.forEach(c=>{
+    rows.push([c.name||"",(c.phones||[])[0]||"",(c.phones||[])[1]||"",c.district||"",c.address||"",c.birthday||"",c.note||"", c.blacklist?"Evet":"Hayır"]);
+  });
+  const csv=rows.map(r=>r.map(v=>`"${(v+"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
+  downloadBlob(blob,`halitel_musteriler_${todayStr()}.csv`);
+  toast("CSV indirildi");
+}
+function exportVCF(){
+  let vcf="";
+  activeCustomers().forEach(c=>{
+    vcf+="BEGIN:VCARD\r\nVERSION:3.0\r\n";
+    vcf+=`FN:${c.name||""}\r\n`;
+    (c.phones||[]).forEach(p=>{ vcf+=`TEL;TYPE=CELL:${p}\r\n`; });
+    if(c.address) vcf+=`ADR;TYPE=HOME:;;${c.address};${c.district||""};;;\r\n`;
+    if(c.birthday) vcf+=`BDAY:${(c.birthday||"").replace(/-/g,"")}\r\n`;
+    if(c.note) vcf+=`NOTE:${c.note}\r\n`;
+    vcf+="END:VCARD\r\n";
+  });
+  const blob=new Blob([vcf],{type:"text/vcard;charset=utf-8;"});
+  downloadBlob(blob,`halitel_musteriler_${todayStr()}.vcf`);
+  toast("VCF indirildi");
+}
+function downloadBlob(blob,filename){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=filename; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url); a.remove();},1000);
+}
+
+/* ---- Public tracking view (no login) ---- */
+async function checkTrackingParam(){
+  const params=new URLSearchParams(location.search);
+  const code=params.get("track");
+  if(!code) return false;
+  document.getElementById("appShell").innerHTML=`<div style="padding:40px 20px;text-align:center;">Yükleniyor...</div>`;
+  const snap=await getDocs(query(ordersCol));
+  const o=snap.docs.map(d=>({id:d.id,...d.data()})).find(x=>x.trackingCode===code);
+  if(!o){ document.getElementById("appShell").innerHTML=`<div style="padding:40px 20px;text-align:center;">Sipariş bulunamadı.</div>`; return true; }
+  const steps=["alinacak","yikamada","hazir","teslim_edilecek","teslim_edildi"];
+  const curIdx=steps.indexOf(o.status);
+  document.getElementById("appShell").innerHTML=`
+  <div style="padding:24px 20px;max-width:480px;margin:0 auto;">
+    <h1 style="color:#2196f3;">HaliTel Sipariş Takibi</h1>
+    <div class="card">
+      <h3>${esc(o.customerName)}</h3>
+      <p>Sipariş No: #${o.id.slice(0,6).toUpperCase()}</p>
+      ${steps.map((s,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;opacity:${i<=curIdx?1:.35}">
+        <div style="width:14px;height:14px;border-radius:50%;background:${i<=curIdx?statusColor(s):'#ccc'}"></div>
+        <b>${statusLabel(s)}</b>
+      </div>`).join("")}
+      <p style="margin-top:14px;">Tahmini Teslim: ${fmtDate(o.deliveryDate)}</p>
+    </div>
+  </div>`;
+  return true;
+}
+
+/* ---- Boot ---- */
+let listenersActive=false;
+(async function boot(){
+  applyFontSize();
+  try{ applyTheme(localStorage.getItem("halitel_theme")||"light"); }catch(e){ applyTheme("light"); }
+  const isTrack = await checkTrackingParam();
+  if(isTrack) return;
+
+  onAuthStateChanged(auth, (user)=>{
+    currentUser = user;
+    if(user){
+      document.getElementById("authRoot").style.display="none";
+      document.getElementById("appShell").style.display="";
+      if(!listenersActive){ listenersActive=true; listenAll(); }
+      render();
+    } else {
+      // clean up listeners & local state on logout
+      unsub.forEach(u=>{ try{u();}catch(e){} }); unsub=[]; listenersActive=false;
+      S.customers=[];S.orders=[];S.vehicles=[];S.expenses=[];S.services=[];S.staff=[];
+      S.appointments=[];S.calls=[];S.credits=[];S.activity=[]; S.view="home";
+      authView="login";
+      renderAuth();
+    }
+  });
+})();
+</script>
+</body>
+</html>
